@@ -1,0 +1,42 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('user_notification_preferences', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->boolean('email_enabled')->default(false);
+            $table->boolean('push_enabled')->default(true);
+            
+            // Types de notifications
+            $table->boolean('workout_reminders')->default(true);
+            $table->boolean('community_notifications')->default(true);
+            $table->boolean('subscription_expiry')->default(true);
+            $table->boolean('achievements')->default(true);
+            $table->boolean('app_updates')->default(true);
+            $table->boolean('new_challenges')->default(true);
+            
+            $table->timestamps();
+            
+            $table->unique('user_id');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('user_notification_preferences');
+    }
+};
+

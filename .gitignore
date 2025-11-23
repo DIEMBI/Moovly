@@ -1,0 +1,103 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment files
+.env
+.env.backup
+.env.production
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+*.log
+logs/
+storage/logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+build/
+dist/
+*.build.js
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+coverage/
+.nyc_output/
+.phpunit.result.cache
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+.cache/
+
+# Database
+*.sqlite
+*.sqlite-journal
+*.db
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Laravel specific
+storage/framework/cache/
+storage/framework/sessions/
+storage/framework/views/
+bootstrap/cache/
+
+# Test files (PHP scripts de test)
+test_*.php
+*_test.php
+verify_*.php
+delete_*.php
+set_*.php
+check_*.php
+cleanup_*.php
+update_*.php
+add_*.php
+
+# Documentation temporaire (garder seulement les README principaux)
+TEST_*.md
+GUIDE_*.md
+IMPLEMENTATION_*.md
+CORRECTION_*.md
+AMELIORATION_*.md
+SOLUTION_*.md
+VERIFICATION_*.md
+EXPLICATION_*.md
+SUGGESTIONS_*.md
+PLAN_*.md
+RESULTAT_*.md
+CONFIRMATION_*.md
+QUAND_*.md
+RESUME_*.md
+ROLE_*.md
+UTILITE_*.md
+IMPACT_*.md
+COMMANDES_*.md
+CONFIGURATION_*.md
+
+# Fichiers de configuration temporaires
+CONFIGURATION_ENV_EMAIL.txt
+*.txt
+
+# Service Worker (généré)
+service-worker.js
+
+# Fichiers batch (garder seulement les principaux)
+DEMARRER_*.bat
+APPLIQUER_*.bat
+add_*.bat
