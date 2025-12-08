@@ -93,9 +93,22 @@ class NotificationController extends Controller
     {
         $user = $request->user();
         
+        // Déterminer le type d'abonnement de l'utilisateur
+        $userSubscriptionType = $this->getUserSubscriptionType($user);
+        
+        // Récupérer la notification (personnelle ou globale)
         $notification = Notification::where('id', $id)
-                                   ->where('user_id', $user->id)
-                                   ->firstOrFail();
+            ->where(function($query) use ($user, $userSubscriptionType) {
+                $query->where('user_id', $user->id)
+                      ->orWhere(function($q) use ($userSubscriptionType) {
+                          $q->whereNull('user_id')
+                            ->where(function($subQ) use ($userSubscriptionType) {
+                                $subQ->where('target_subscription_type', 'all')
+                                     ->orWhere('target_subscription_type', $userSubscriptionType);
+                            });
+                      });
+            })
+            ->firstOrFail();
 
         $notification->update([
             'is_read' => true,
@@ -112,12 +125,25 @@ class NotificationController extends Controller
     {
         $user = $request->user();
         
-        Notification::where('user_id', $user->id)
-                   ->where('is_read', false)
-                   ->update([
-                       'is_read' => true,
-                       'read_at' => now(),
-                   ]);
+        // Déterminer le type d'abonnement de l'utilisateur
+        $userSubscriptionType = $this->getUserSubscriptionType($user);
+        
+        // Marquer toutes les notifications (personnelles et globales) comme lues
+        Notification::where(function($query) use ($user, $userSubscriptionType) {
+            $query->where('user_id', $user->id)
+                  ->orWhere(function($q) use ($userSubscriptionType) {
+                      $q->whereNull('user_id')
+                        ->where(function($subQ) use ($userSubscriptionType) {
+                            $subQ->where('target_subscription_type', 'all')
+                                 ->orWhere('target_subscription_type', $userSubscriptionType);
+                        });
+                  });
+        })
+        ->where('is_read', false)
+        ->update([
+            'is_read' => true,
+            'read_at' => now(),
+        ]);
 
         return response()->json([
             'message' => 'Toutes les notifications ont été marquées comme lues',

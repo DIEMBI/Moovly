@@ -1,0 +1,194 @@
+@startuml Diagramme de Cas d'Utilisation - Utilisateur Gratuit Moovly
+
+title Diagramme de Cas d'Utilisation - Utilisateur Gratuit
+
+' ============================================
+' ACTEUR
+' ============================================
+
+actor "Utilisateur\nGratuit" as FreeUser
+
+' ============================================
+' PACKAGE 1 : AUTHENTIFICATION ET PROFIL
+' ============================================
+
+package "Authentification et Profil" {
+    usecase "S'inscrire" as UC_Register
+    usecase "Se connecter" as UC_Login
+    usecase "Se déconnecter" as UC_Logout
+    usecase "Vérifier son email" as UC_VerifyEmail
+    usecase "Consulter son profil" as UC_ViewProfile
+    usecase "Modifier son profil" as UC_EditProfile
+    usecase "Consulter les statistiques" as UC_ViewStats
+    
+    ' Cas d'utilisation inclus
+    usecase "Envoyer code de vérification" as UC_SendCode
+    usecase "Recevoir code de vérification" as UC_ReceiveCode
+    usecase "Calculer progression" as UC_CalculateProgress
+}
+
+' Relations d'inclusion - Authentification
+UC_Register ..> UC_SendCode : <<include>>
+UC_VerifyEmail ..> UC_ReceiveCode : <<include>>
+UC_ViewStats ..> UC_CalculateProgress : <<include>>
+
+' ============================================
+' PACKAGE 2 : VIDÉOS
+' ============================================
+
+package "Gestion des Vidéos" {
+    usecase "Consulter les vidéos" as UC_ListVideos
+    usecase "Consulter une vidéo" as UC_ViewVideo
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier limite d'abonnement" as UC_CheckVideoLimit
+}
+
+' Relations d'inclusion - Vidéos
+UC_ViewVideo ..> UC_CheckVideoLimit : <<include>>
+
+' ============================================
+' PACKAGE 3 : EXERCICES
+' ============================================
+
+package "Gestion des Exercices" {
+    usecase "Consulter les exercices" as UC_ListExercises
+    usecase "Consulter un exercice" as UC_ViewExercise
+    usecase "Compléter un exercice" as UC_CompleteExercise
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier niveau utilisateur" as UC_CheckUserLevel
+    usecase "Attribuer points" as UC_AwardPoints
+    usecase "Mettre à jour progression" as UC_UpdateProgress
+}
+
+' Relations d'inclusion - Exercices
+UC_CompleteExercise ..> UC_CheckUserLevel : <<include>>
+UC_CompleteExercise ..> UC_AwardPoints : <<include>>
+UC_CompleteExercise ..> UC_UpdateProgress : <<include>>
+
+' ============================================
+' PACKAGE 4 : ABONNEMENTS
+' ============================================
+
+package "Gestion des Abonnements" {
+    usecase "Consulter les abonnements" as UC_ListSubscriptions
+    usecase "Souscrire à un abonnement" as UC_Subscribe
+    usecase "Consulter son abonnement actuel" as UC_ViewCurrentSubscription
+    usecase "Renouveler un abonnement" as UC_RenewSubscription
+    usecase "Annuler un abonnement" as UC_CancelSubscription
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier paiement" as UC_VerifyPayment
+    
+    ' Cas d'utilisation d'extension
+    usecase "Recevoir notification d'abonnement" as UC_ReceiveSubscriptionNotification
+}
+
+' Relations d'inclusion - Abonnements
+UC_Subscribe ..> UC_VerifyPayment : <<include>>
+
+' Relations d'extension - Abonnements
+UC_ReceiveSubscriptionNotification ..> UC_Subscribe : <<extend>>
+
+' ============================================
+' PACKAGE 5 : NOTIFICATIONS
+' ============================================
+
+package "Gestion des Notifications" {
+    usecase "Consulter les notifications" as UC_ListNotifications
+    usecase "Marquer une notification comme lue" as UC_MarkNotificationRead
+    usecase "Marquer toutes les notifications comme lues" as UC_MarkAllNotificationsRead
+    usecase "Configurer les préférences de notifications" as UC_ConfigureNotificationPrefs
+}
+
+' ============================================
+' PACKAGE 6 : AVIS ET FEEDBACKS
+' ============================================
+
+package "Avis et Feedbacks" {
+    usecase "Consulter les avis" as UC_ViewFeedbacks
+    usecase "Publier un avis" as UC_PublishFeedback
+    usecase "Supprimer son avis" as UC_DeleteOwnFeedback
+}
+
+' ============================================
+' ASSOCIATIONS ACTEUR - CAS D'UTILISATION
+' ============================================
+
+' Authentification et Profil
+FreeUser --> UC_Register
+FreeUser --> UC_Login
+FreeUser --> UC_Logout
+FreeUser --> UC_VerifyEmail
+FreeUser --> UC_ViewProfile
+FreeUser --> UC_EditProfile
+FreeUser --> UC_ViewStats
+
+' Vidéos
+FreeUser --> UC_ListVideos
+FreeUser --> UC_ViewVideo
+
+' Exercices
+FreeUser --> UC_ListExercises
+FreeUser --> UC_ViewExercise
+FreeUser --> UC_CompleteExercise
+
+' Abonnements
+FreeUser --> UC_ListSubscriptions
+FreeUser --> UC_Subscribe
+FreeUser --> UC_ViewCurrentSubscription
+FreeUser --> UC_RenewSubscription
+FreeUser --> UC_CancelSubscription
+
+' Notifications
+FreeUser --> UC_ListNotifications
+FreeUser --> UC_MarkNotificationRead
+FreeUser --> UC_MarkAllNotificationsRead
+FreeUser --> UC_ConfigureNotificationPrefs
+
+' Avis et Feedbacks
+FreeUser --> UC_ViewFeedbacks
+FreeUser --> UC_PublishFeedback
+FreeUser --> UC_DeleteOwnFeedback
+
+' ============================================
+' NOTES EXPLICATIVES
+' ============================================
+
+note right of UC_CheckVideoLimit
+  Vérifie la limite de vidéos
+  pour les utilisateurs gratuits :
+  Maximum 3 vidéos par jour
+end note
+
+note right of UC_CheckUserLevel
+  Vérifie que l'utilisateur gratuit
+  peut accéder aux exercices
+  (niveau débutant uniquement)
+end note
+
+note bottom of UC_ReceiveSubscriptionNotification
+  Extension conditionnelle :
+  Se déclenche automatiquement
+  après une souscription réussie
+  (si notifications activées)
+end note
+
+legend right
+  **Acteur :**
+  - Utilisateur Gratuit
+  
+  **Droits d'accès :**
+  - Vidéos : 3/jour maximum
+  - Exercices : Niveau débutant uniquement
+  - Pas d'accès : Favoris, Notation, Coaching, Nutrition
+  
+  **Relations :**
+  |<b>--></b>| Association (utilisateur peut exécuter) |
+  |<b>..></b>| Include (toujours exécuté) |
+  |<b>..></b>| Extend (conditionnel) |
+endlegend
+
+@enduml
+

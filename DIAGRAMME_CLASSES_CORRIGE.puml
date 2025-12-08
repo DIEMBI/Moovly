@@ -1,0 +1,510 @@
+@startuml Diagramme de Classes - Moovly (Corrigé selon modèles réels)
+
+title Diagramme de Classes - Moovly Application (Conforme aux modèles Laravel)
+
+' ============================================
+' PACKAGE : MODÈLES UTILISATEUR
+' ============================================
+
+package "Modèles Utilisateur" {
+    class User {
+        -id: int
+        -name: string
+        -first_name: string
+        -last_name: string
+        -username: string
+        -email: string
+        -password: string
+        -level: string
+        -points: int
+        -progress: float
+        -exercises_completed: int
+        -performance_score: float
+        -status: string
+        -avatar: string
+        -role: string
+        -date_of_birth: date
+        -gender: string
+        -weight: float
+        -height: float
+        -phone: string
+        -fitness_goal: string
+        -bio: string
+        -level_manually_set: boolean
+        -verification_code: string
+        -verification_code_expires_at: datetime
+        -email_verified_at: datetime
+        --
+        +isAdmin(): boolean
+        +hasActiveSubscription(): boolean
+        +hasPremiumSubscription(): boolean
+        +hasBasicSubscription(): boolean
+        +isFreeUser(): boolean
+        +canWatchVideo(): boolean
+        +canAccessAdvancedExercises(): boolean
+        +canCompleteExerciseLevel(level: string): boolean
+        +canAccessPersonalizedCoaching(): boolean
+        +canAccessAdvancedNutrition(): boolean
+        +canAccessExclusiveVideos(): boolean
+        +getTodayVideoViewsCount(): int
+        +calculateLevelFromPoints(): string
+        +updateLevelFromPoints(): boolean
+        +getLevelProgressInfo(): array
+        +getActiveSubscription(): UserSubscription
+        +getAvailableFeatures(): array
+        +hasFeature(feature: string): boolean
+    }
+
+    class UserSubscription {
+        -id: int
+        -user_id: int
+        -subscription_id: int
+        -start_date: date
+        -end_date: date
+        -status: string
+        -auto_renew: boolean
+        --
+        +isActive(): boolean
+        +isExpired(): boolean
+    }
+
+    class UserNotificationPreference {
+        -id: int
+        -user_id: int
+        -email_enabled: boolean
+        -push_enabled: boolean
+        -workout_reminders: boolean
+        -community_notifications: boolean
+        -subscription_expiry: boolean
+    }
+
+    class UserVideoView {
+        -id: int
+        -user_id: int
+        -video_id: int
+        -viewed_at: datetime
+    }
+
+    class UserVideoFavorite {
+        -id: int
+        -user_id: int
+        -video_id: int
+        -created_at: datetime
+    }
+
+    class UserExercise {
+        -id: int
+        -user_id: int
+        -exercise_id: int
+        -completed_at: date
+        -duration_minutes: int
+        -calories_burned: int
+        -points_earned: int
+    }
+}
+
+' ============================================
+' PACKAGE : MODÈLES CONTENU
+' ============================================
+
+package "Modèles Contenu" {
+    class Video {
+        -id: int
+        -title: string
+        -instructor: string
+        -category: string
+        -youtube_url: string
+        -thumbnail: string
+        -status: string
+        -is_exclusive: boolean
+        -views: int
+        -likes: int
+        --
+        +getAverageRatingAttribute(): float
+        +getRatingsCountAttribute(): int
+        +hasUserRating(userId: int): boolean
+        +getUserRating(userId: int): VideoRating
+    }
+
+    class VideoRating {
+        -id: int
+        -user_id: int
+        -video_id: int
+        -rating: int
+        -comment: string
+        -created_at: datetime
+    }
+
+    class Exercise {
+        -id: int
+        -title: string
+        -description: string
+        -category: string
+        -level: string
+        -location: string
+        -youtube_url: string
+        -points_reward: int
+        -status: string
+    }
+}
+
+' ============================================
+' PACKAGE : MODÈLES ABONNEMENT
+' ============================================
+
+package "Modèles Abonnement" {
+    class Subscription {
+        -id: int
+        -name: string
+        -description: string
+        -price: decimal
+        -original_price: decimal
+        -discount_percent: decimal
+        -promotion_name: string
+        -currency: string
+        -duration_days: int
+        -duration_months: int
+        -features: json
+        -is_active: boolean
+        --
+        +isActive(): boolean
+    }
+}
+
+' ============================================
+' PACKAGE : MODÈLES COACHING
+' ============================================
+
+package "Modèles Coaching" {
+    class CoachingSession {
+        -id: int
+        -user_id: int
+        -title: string
+        -description: string
+        -type: string
+        -status: string
+        -scheduled_at: datetime
+        -completed_at: datetime
+        -notes: text
+        -goals: json
+        -progress: json
+        -duration_minutes: int
+        --
+        +scopeScheduled(query): QueryBuilder
+        +scopeInProgress(query): QueryBuilder
+        +scopeCompleted(query): QueryBuilder
+        +scopeUpcoming(query): QueryBuilder
+    }
+
+    class CoachingGoal {
+        -id: int
+        -user_id: int
+        -title: string
+        -description: string
+        -category: string
+        -target: decimal
+        -current: decimal
+        -unit: string
+        -deadline: date
+        -status: string
+        --
+        +getProgressPercentageAttribute(): float
+        +isCompleted(): boolean
+        +scopeInProgress(query): QueryBuilder
+        +scopeCompleted(query): QueryBuilder
+        +scopeByCategory(query, category: string): QueryBuilder
+    }
+
+    class WorkoutPlan {
+        -id: int
+        -user_id: int
+        -title: string
+        -description: string
+        -current_week: int
+        -total_weeks: int
+        -status: string
+        -start_date: date
+        -end_date: date
+        -weekly_schedule: json
+        -exercises: json
+        -progress: json
+        -notes: text
+        --
+        +getProgressPercentageAttribute(): float
+        +scopeActive(query): QueryBuilder
+        +scopeCompleted(query): QueryBuilder
+        +scopeSaved(query): QueryBuilder
+    }
+}
+
+' ============================================
+' PACKAGE : MODÈLES NUTRITION
+' ============================================
+
+package "Modèles Nutrition" {
+    class NutritionPlan {
+        -id: int
+        -user_id: int
+        -title: string
+        -description: string
+        -type: string
+        -status: string
+        -target_calories: int
+        -target_protein: int
+        -target_carbs: int
+        -target_fats: int
+        -meals: json
+        -daily_meals: json
+        -start_date: date
+        -end_date: date
+        -duration_weeks: int
+        -progress: json
+        -notes: text
+        --
+        +scopeActive(query): QueryBuilder
+        +scopeCompleted(query): QueryBuilder
+        +scopeArchived(query): QueryBuilder
+        +scopeCurrent(query): QueryBuilder
+    }
+
+    class MealAnalysis {
+        -id: int
+        -user_id: int
+        -title: string
+        -ingredients: json
+        -nutrition: json
+        -insights: json
+        -notes: text
+    }
+}
+
+' ============================================
+' PACKAGE : MODÈLES NOTIFICATION
+' ============================================
+
+package "Modèles Notification" {
+    class Notification {
+        -id: int
+        -user_id: int
+        -type: string
+        -title: string
+        -message: text
+        -target_subscription_type: string
+        -is_read: boolean
+        -read_at: datetime
+        -created_at: datetime
+        --
+        +markAsRead(): void
+        +isRead(): boolean
+    }
+
+    class AppFeedback {
+        -id: int
+        -user_id: int
+        -rating: int
+        -comment: text
+        -created_at: datetime
+    }
+}
+
+' ============================================
+' RELATIONS ENTRE CLASSES
+' ============================================
+
+' Relations User
+User "1" --> "*" UserSubscription : a
+User "1" --> "1" UserNotificationPreference : a
+User "1" --> "*" UserVideoView : a
+User "1" --> "*" UserVideoFavorite : a
+User "1" --> "*" UserExercise : a
+User "1" --> "*" VideoRating : a
+User "1" --> "*" Notification : a
+User "1" --> "*" AppFeedback : a
+User "1" --> "*" CoachingSession : a
+User "1" --> "*" CoachingGoal : a
+User "1" --> "*" WorkoutPlan : a
+User "1" --> "*" NutritionPlan : a
+User "1" --> "*" MealAnalysis : a
+User "*" --> "*" Exercise : complète
+
+' Relations Subscription
+UserSubscription "*" --> "1" Subscription : souscrit à
+UserSubscription "*" --> "1" User : appartient à
+
+' Relations Video
+Video "1" --> "*" VideoRating : a
+Video "1" --> "*" UserVideoView : est vue par
+Video "1" --> "*" UserVideoFavorite : est favorisée par
+
+' Relations Exercise
+Exercise "*" --> "*" User : complété par
+
+' Relations Coaching
+CoachingSession "*" --> "1" User : appartient à
+CoachingGoal "*" --> "1" User : appartient à
+WorkoutPlan "*" --> "1" User : appartient à
+
+' Relations Nutrition
+NutritionPlan "*" --> "1" User : appartient à
+MealAnalysis "*" --> "1" User : appartient à
+
+' Relations Notification
+Notification "*" --> "1" User : reçue par
+
+' Relations Feedback
+AppFeedback "*" --> "1" User : publié par
+
+' ============================================
+' NOTES EXPLICATIVES
+' ============================================
+
+note top of User
+  Modèle principal représentant
+  tous les types d'utilisateurs :
+  - Gratuit
+  - Basic
+  - Premium
+  - Admin
+  
+  Contient la logique métier pour
+  vérifier les droits d'accès selon
+  le type d'abonnement.
+  
+  Méthodes principales :
+  - Vérification d'abonnement
+  - Vérification de niveau
+  - Calcul de progression
+  - Gestion des fonctionnalités
+end note
+
+note right of UserSubscription
+  Représente l'abonnement actif
+  d'un utilisateur avec :
+  - Dates de début/fin
+  - Statut (Actif, Expiré, Annulé)
+  - Renouvellement automatique
+end note
+
+note right of Video
+  Contient les informations des
+  vidéos d'entraînement avec :
+  - Métadonnées (titre, instructeur)
+  - URL YouTube
+  - Statistiques (vues, likes)
+  - Statut de publication
+  - Vidéos exclusives (Premium)
+end note
+
+note right of Exercise
+  Exercices disponibles avec :
+  - Niveau de difficulté
+  - Catégorie et localisation
+  - Points de récompense
+  - URL YouTube pour démonstration
+  - Statut (actif/inactif)
+end note
+
+note right of CoachingSession
+  Sessions de coaching personnalisé
+  réservées aux utilisateurs Premium.
+  Contient :
+  - Objectifs (JSON)
+  - Progression (JSON)
+  - Notes
+  - Planning (scheduled_at)
+  
+  Scopes disponibles :
+  - scheduled, in_progress, completed, upcoming
+end note
+
+note right of CoachingGoal
+  Objectifs de coaching avec :
+  - Target et current (valeurs décimales)
+  - Unité de mesure
+  - Deadline
+  - Calcul automatique du pourcentage
+  de progression
+end note
+
+note right of WorkoutPlan
+  Plans d'entraînement personnalisés
+  avec :
+  - Planning hebdomadaire (JSON)
+  - Exercices (JSON)
+  - Progression (JSON)
+  - Semaine actuelle / total
+  - Calcul automatique du pourcentage
+end note
+
+note right of NutritionPlan
+  Plans nutritionnels Premium avec :
+  - Objectifs de macros (calories,
+    protéines, glucides, lipides)
+  - Repas quotidiens (JSON)
+  - Durée en semaines
+  - Progression (JSON)
+  
+  Scopes disponibles :
+  - active, completed, archived, current
+end note
+
+note right of MealAnalysis
+  Analyses nutritionnelles via
+  l'API Edamam (Premium uniquement).
+  Stocke :
+  - Ingrédients (JSON)
+  - Nutrition complète (JSON)
+  - Insights (JSON)
+  - Notes personnelles
+end note
+
+note right of Subscription
+  Abonnements disponibles avec :
+  - Prix et promotions
+  - Durée (jours/mois)
+  - Fonctionnalités (JSON)
+  - Statut actif/inactif
+end note
+
+note right of Notification
+  Notifications utilisateur avec :
+  - Type et cible (abonnement)
+  - Statut de lecture
+  - Message personnalisé
+end note
+
+legend right
+  **Types de relations :**
+  |<b>1</b>| Un |
+  |<b>*</b>| Plusieurs |
+  |<b>--></b>| Association |
+  
+  **Cardinalités :**
+  - 1 → 1 : Relation un-à-un
+  - 1 → * : Relation un-à-plusieurs
+  - * → * : Relation plusieurs-à-plusieurs
+  (via table pivot)
+  
+  **Packages :**
+  - Modèles Utilisateur : Gestion des utilisateurs
+  - Modèles Contenu : Vidéos et exercices
+  - Modèles Abonnement : Gestion des abonnements
+  - Modèles Coaching : Coaching personnalisé (Premium)
+  - Modèles Nutrition : Nutrition avancée (Premium)
+  - Modèles Notification : Notifications et feedbacks
+  
+  **Corrections apportées :**
+  - MealAnalysis : Structure conforme (title, nutrition, insights)
+  - NutritionPlan : Attributs complets (target_calories, macros, etc.)
+  - CoachingGoal : Structure correcte (target, current, deadline)
+  - WorkoutPlan : Attributs complets (weekly_schedule, progress, etc.)
+  - Exercise : Attributs réels uniquement (location, youtube_url)
+  - Notification : Attributs complets (target_subscription_type, is_read)
+  - UserNotificationPreference : Noms corrects (email_enabled, push_enabled)
+  - Subscription : Attributs complets (is_active, promotions, etc.)
+  - UserSubscription : auto_renew ajouté
+  - User : Méthodes complètes (canAccessExclusiveVideos, etc.)
+endlegend
+
+@enduml
+

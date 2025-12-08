@@ -1,0 +1,87 @@
+@startuml Figure_6_Modele_MVC
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam componentStyle rectangle
+
+title Figure 6 : Modèle MVC (Model-View-Controller)
+
+package "FRONTEND (React)" #E6F7FF {
+    component [Action Utilisateur] as UserAction #BAE7FF
+    component [Requête HTTP\nGET, POST, PUT, DELETE] as HTTPRequest #BAE7FF
+    
+    UserAction --> HTTPRequest
+}
+
+package "BACKEND (Laravel - MVC)" #F6FFED {
+    
+    package "Routes" #D9F7BE {
+        component [routes/api.php\nRoute::get('/videos',\nVideoController::index)] as Route
+    }
+    
+    package "Middleware" #D9F7BE {
+        component [Authentification\nLaravel Sanctum] as Auth
+        component [CORS] as CORS
+        component [Validation] as Validation
+    }
+    
+    package "CONTROLLER (C)" #FFF1B8 {
+        component [VideoController\n• index()\n• store()\n• update()\n• destroy()] as VideoController
+        component [AuthController\n• login()\n• register()] as AuthController
+        component [NutritionController\n• analyze()] as NutritionController
+    }
+    
+    package "Services" #D9F7BE {
+        component [EdamamService\n(API Nutrition)] as EdamamService
+    }
+    
+    package "MODEL (M)" #FFF1B8 {
+        component [Video Model\n(Eloquent ORM)] as VideoModel
+        component [User Model\n(Eloquent ORM)] as UserModel
+        component [Exercise Model\n(Eloquent ORM)] as ExerciseModel
+    }
+}
+
+database "BASE DE DONNÉES (MySQL)" #FFFBE6 {
+    component [Tables:\nusers, videos, exercises,\nsubscriptions] as Tables
+}
+
+package "VIEW (V) - Réponses JSON" #FFF1B8 {
+    component [Réponse JSON\n{\n  'data': [...],\n  'message': '...'\n}] as JSONResponse
+}
+
+HTTPRequest --> Route
+Route --> Auth
+Auth --> CORS
+CORS --> Validation
+Validation --> VideoController
+VideoController --> EdamamService
+VideoController --> VideoModel
+VideoModel -->|Eloquent ORM| Tables
+Tables -->|Données| VideoModel
+VideoModel --> VideoController
+VideoController --> JSONResponse
+JSONResponse --> HTTPRequest
+
+note right of VideoController
+  CONTROLLER (C)
+  • Reçoit les requêtes HTTP
+  • Appelle les Models
+  • Retourne des réponses JSON
+end note
+
+note right of VideoModel
+  MODEL (M)
+  • Représente les données
+  • Accès via Eloquent ORM
+  • Relations entre entités
+end note
+
+note right of JSONResponse
+  VIEW (V)
+  • Réponses JSON
+  • Format structuré
+  • Pas de vues HTML
+end note
+
+@enduml
+

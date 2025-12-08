@@ -1,0 +1,694 @@
+@startuml Diagramme de Séquence - Moovly
+
+title Diagramme de Séquence - Application Moovly
+
+' ============================================
+' DIAGRAMME 1 : INSCRIPTION ET VÉRIFICATION EMAIL
+' ============================================
+
+newpage Inscription et Vérification Email
+title Inscription et Vérification Email
+
+actor "Utilisateur" as User
+participant "Frontend\n(React)" as Frontend
+participant "AuthController\n(Laravel)" as AuthController
+participant "User Model\n(Laravel)" as UserModel
+participant "Email Service\n(Laravel)" as EmailService
+database "Base de données\n(MySQL/SQLite)" as DB
+
+User -> Frontend : 1. Remplir formulaire d'inscription
+activate Frontend
+
+Frontend -> AuthController : 2. POST /api/register\n{email, password, username}
+activate AuthController
+
+AuthController -> UserModel : 3. create(userData)
+activate UserModel
+
+UserModel -> DB : 4. INSERT INTO users
+activate DB
+DB --> UserModel : 5. User créé (id, email, etc.)
+deactivate DB
+
+UserModel -> UserModel : 6. Générer code de vérification\n(6 chiffres)
+UserModel -> UserModel : 7. Calculer expiration\n(expires_at = now + 15 min)
+
+UserModel -> DB : 8. UPDATE users SET verification_code
+activate DB
+DB --> UserModel : 9. Code sauvegardé
+deactivate DB
+
+UserModel --> AuthController : 10. User créé avec code
+deactivate UserModel
+
+AuthController -> EmailService : 11. sendVerificationCode(email, code)
+activate EmailService
+EmailService -> EmailService : 12. Envoyer email avec code
+EmailService --> AuthController : 13. Email envoyé
+deactivate EmailService
+
+AuthController --> Frontend : 14. 201 Created\n{message: "Code envoyé"}
+deactivate AuthController
+
+Frontend --> User : 15. Afficher message "Code envoyé"
+deactivate Frontend
+
+note right of EmailService
+  Code de vérification :
+  - 6 chiffres aléatoires
+  - Expire dans 15 minutes
+  - Stocké dans users.verification_code
+end note
+
+' Vérification du code
+User -> Frontend : 16. Saisir code de vérification
+activate Frontend
+
+Frontend -> AuthController : 17. POST /api/verify-email\n{email, code}
+activate AuthController
+
+AuthController -> UserModel : 18. where('email', email)\n->first()
+activate UserModel
+
+UserModel -> DB : 19. SELECT * FROM users WHERE email
+activate DB
+DB --> UserModel : 20. User trouvé
+deactivate DB
+
+UserModel -> UserModel : 21. Vérifier code et expiration
+alt Code valide et non expiré
+    UserModel -> DB : 22. UPDATE users SET\nemail_verified_at = now()
+    activate DB
+    DB --> UserModel : 23. Email vérifié
+    deactivate DB
+    UserModel --> AuthController : 24. Email vérifié
+else Code invalide ou expiré
+    UserModel --> AuthController : 25. Erreur : Code invalide
+end
+deactivate UserModel
+
+alt Email vérifié
+    AuthController --> Frontend : 26. 200 OK\n{message: "Email vérifié"}
+    Frontend --> User : 27. Rediriger vers connexion
+else Code invalide
+    AuthController --> Frontend : 28. 400 Bad Request\n{error: "Code invalide"}
+    Frontend --> User : 29. Afficher erreur
+end
+deactivate AuthController
+deactivate Frontend
+
+' ============================================
+' DIAGRAMME 2 : CONNEXION
+' ============================================
+
+newpage Connexion Utilisateur
+title Connexion Utilisateur
+
+actor "Utilisateur" as User
+participant "Frontend\n(React)" as Frontend
+participant "AuthController\n(Laravel)" as AuthController
+participant "User Model\n(Laravel)" as UserModel
+participant "Laravel Sanctum" as Sanctum
+database "Base de données\n(MySQL/SQLite)" as DB
+
+User -> Frontend : 1. Saisir email et password
+activate Frontend
+
+Frontend -> AuthController : 2. POST /api/login\n{email, password}
+activate AuthController
+
+AuthController -> UserModel : 3. where('email', email)\n->first()
+activate UserModel
+
+UserModel -> DB : 4. SELECT * FROM users WHERE email
+activate DB
+DB --> UserModel : 5. User trouvé ou null
+deactivate DB
+
+alt User trouvé
+    UserModel -> UserModel : 6. Vérifier password\n(Hash::check)
+    
+    alt Password correct
+        UserModel -> UserModel : 7. Vérifier email_verified_at
+        
+        alt Email vérifié
+            UserModel --> AuthController : 8. User authentifié
+            deactivate UserModel
+            
+            AuthController -> Sanctum : 9. createToken('auth-token')
+            activate Sanctum
+            Sanctum -> DB : 10. INSERT INTO personal_access_tokens
+            activate DB
+            DB --> Sanctum : 11. Token créé
+            deactivate DB
+            Sanctum --> AuthController : 12. Token généré
+            deactivate Sanctum
+            
+            AuthController -> UserModel : 13. Charger relations\n(subscriptions, level, points)
+            activate UserModel
+            UserModel -> DB : 14. SELECT avec relations
+            activate DB
+            DB --> UserModel : 15. User avec relations
+            deactivate DB
+            UserModel --> AuthController : 16. User complet
+            deactivate UserModel
+            
+            AuthController --> Frontend : 17. 200 OK\n{user, token}
+            Frontend -> Frontend : 18. Stocker token\n(localStorage)
+            Frontend --> User : 19. Rediriger vers dashboard
+        else Email non vérifié
+            UserModel --> AuthController : 20. Erreur : Email non vérifié
+            AuthController --> Frontend : 21. 403 Forbidden\n{error: "Email non vérifié"}
+            Frontend --> User : 22. Afficher message
+        end
+    else Password incorrect
+        UserModel --> AuthController : 23. Erreur : Credentials invalides
+        AuthController --> Frontend : 24. 401 Unauthorized\n{error: "Credentials invalides"}
+        Frontend --> User : 25. Afficher erreur
+    end
+else User non trouvé
+    UserModel --> AuthController : 26. Erreur : User non trouvé
+    AuthController --> Frontend : 27. 401 Unauthorized\n{error: "Credentials invalides"}
+    Frontend --> User : 28. Afficher erreur
+end
+deactivate UserModel
+deactivate AuthController
+deactivate Frontend
+
+note right of Sanctum
+  Laravel Sanctum génère un token
+  d'authentification sécurisé pour
+  les requêtes API suivantes.
+end note
+
+' ============================================
+' DIAGRAMME 3 : CONSULTER UNE VIDÉO (avec limite)
+' ============================================
+
+newpage Consulter une Vidéo
+title Consulter une Vidéo (avec vérification limite)
+
+actor "Utilisateur" as User
+participant "Frontend\n(React)" as Frontend
+participant "VideoController\n(Laravel)" as VideoController
+participant "User Model\n(Laravel)" as UserModel
+participant "Video Model\n(Laravel)" as VideoModel
+participant "UserVideoView Model\n(Laravel)" as UserVideoViewModel
+database "Base de données\n(MySQL/SQLite)" as DB
+
+User -> Frontend : 1. Cliquer sur une vidéo
+activate Frontend
+
+Frontend -> VideoController : 2. GET /api/videos/{id}\nHeader: Authorization: Bearer {token}
+activate VideoController
+
+VideoController -> VideoController : 3. Vérifier token\n(auth:sanctum middleware)
+VideoController -> UserModel : 4. auth()->user()
+activate UserModel
+UserModel -> DB : 5. SELECT user FROM token
+activate DB
+DB --> UserModel : 6. User authentifié
+deactivate DB
+UserModel --> VideoController : 7. User object
+deactivate UserModel
+
+VideoController -> VideoModel : 8. findOrFail(id)
+activate VideoModel
+VideoModel -> DB : 9. SELECT * FROM videos WHERE id
+activate DB
+DB --> VideoModel : 10. Video trouvée
+deactivate DB
+VideoModel --> VideoController : 11. Video object
+deactivate VideoModel
+
+VideoController -> UserModel : 12. canWatchVideo()
+activate UserModel
+
+UserModel -> UserModel : 13. Vérifier type d'abonnement
+UserModel -> UserVideoViewModel : 14. getTodayVideoViewsCount()
+activate UserVideoViewModel
+
+UserVideoViewModel -> DB : 15. SELECT COUNT(*) FROM user_video_views\nWHERE user_id = ? AND DATE(viewed_at) = TODAY
+activate DB
+DB --> UserVideoViewModel : 16. Nombre de vues aujourd'hui
+deactivate DB
+UserVideoViewModel --> UserModel : 17. Count (ex: 2)
+deactivate UserVideoViewModel
+
+UserModel -> UserModel : 18. Logique de vérification
+alt Utilisateur Gratuit
+    alt Nombre de vues < 3
+        UserModel --> VideoController : 19. true (peut voir)
+    else Nombre de vues >= 3
+        UserModel --> VideoController : 20. false (limite atteinte)
+    end
+else Utilisateur Basic ou Premium
+    UserModel --> VideoController : 21. true (accès illimité)
+end
+deactivate UserModel
+
+alt Peut voir la vidéo
+    VideoController -> UserVideoViewModel : 22. create({user_id, video_id, viewed_at})
+    activate UserVideoViewModel
+    UserVideoViewModel -> DB : 23. INSERT INTO user_video_views
+    activate DB
+    DB --> UserVideoViewModel : 24. Vue enregistrée
+    deactivate DB
+    UserVideoViewModel --> VideoController : 25. UserVideoView créé
+    deactivate UserVideoViewModel
+    
+    VideoController -> VideoModel : 26. increment('views')
+    activate VideoModel
+    VideoModel -> DB : 27. UPDATE videos SET views = views + 1
+    activate DB
+    DB --> VideoModel : 28. Views incrémentées
+    deactivate DB
+    VideoModel --> VideoController : 29. Video mise à jour
+    deactivate VideoModel
+    
+    VideoController --> Frontend : 30. 200 OK\n{video, canWatch: true}
+    Frontend --> User : 31. Afficher vidéo YouTube
+else Limite atteinte
+    VideoController --> Frontend : 32. 403 Forbidden\n{error: "Limite de 3 vidéos/jour atteinte"}
+    Frontend --> User : 33. Afficher message + bouton upgrade
+end
+deactivate VideoController
+deactivate Frontend
+
+note right of UserModel
+  Vérification de la limite :
+  - Gratuit : max 3 vidéos/jour
+  - Basic : illimité
+  - Premium : illimité
+end note
+
+' ============================================
+' DIAGRAMME 4 : COMPLÉTER UN EXERCICE
+' ============================================
+
+newpage Compléter un Exercice
+title Compléter un Exercice (avec points et progression)
+
+actor "Utilisateur" as User
+participant "Frontend\n(React)" as Frontend
+participant "ExerciseController\n(Laravel)" as ExerciseController
+participant "User Model\n(Laravel)" as UserModel
+participant "Exercise Model\n(Laravel)" as ExerciseModel
+participant "UserExercise Model\n(Laravel)" as UserExerciseModel
+database "Base de données\n(MySQL/SQLite)" as DB
+
+User -> Frontend : 1. Cliquer "Compléter l'exercice"
+activate Frontend
+
+Frontend -> ExerciseController : 2. POST /api/exercises/{id}/complete\nHeader: Authorization: Bearer {token}
+activate ExerciseController
+
+ExerciseController -> ExerciseController : 3. Vérifier token\n(auth:sanctum middleware)
+ExerciseController -> UserModel : 4. auth()->user()
+activate UserModel
+UserModel -> DB : 5. SELECT user FROM token
+activate DB
+DB --> UserModel : 6. User authentifié
+deactivate DB
+UserModel --> ExerciseController : 7. User object
+deactivate UserModel
+
+ExerciseController -> ExerciseModel : 8. findOrFail(id)
+activate ExerciseModel
+ExerciseModel -> DB : 9. SELECT * FROM exercises WHERE id
+activate DB
+DB --> ExerciseModel : 10. Exercise trouvé
+deactivate DB
+ExerciseModel --> ExerciseController : 11. Exercise object\n(level, points_reward)
+deactivate ExerciseModel
+
+' Vérification du niveau utilisateur
+ExerciseController -> UserModel : 12. canCompleteExerciseLevel(exercise.level)
+activate UserModel
+
+UserModel -> UserModel : 13. Comparer user.level avec exercise.level
+alt Niveau utilisateur >= niveau exercice
+    UserModel --> ExerciseController : 14. true (peut compléter)
+else Niveau utilisateur < niveau exercice
+    UserModel --> ExerciseController : 15. false (niveau insuffisant)
+end
+deactivate UserModel
+
+alt Peut compléter
+    ' Vérifier si déjà complété
+    ExerciseController -> UserExerciseModel : 16. where('user_id', user.id)\n->where('exercise_id', exercise.id)\n->exists()
+    activate UserExerciseModel
+    UserExerciseModel -> DB : 17. SELECT * FROM user_exercises\nWHERE user_id AND exercise_id
+    activate DB
+    DB --> UserExerciseModel : 18. Résultat (existe ou non)
+    deactivate DB
+    UserExerciseModel --> ExerciseController : 19. Déjà complété ? (false)
+    deactivate UserExerciseModel
+    
+    alt Pas encore complété
+        ' Créer UserExercise
+        ExerciseController -> UserExerciseModel : 20. create({user_id, exercise_id, completed_at, points_earned})
+        activate UserExerciseModel
+        UserExerciseModel -> DB : 21. INSERT INTO user_exercises
+        activate DB
+        DB --> UserExerciseModel : 22. UserExercise créé
+        deactivate DB
+        UserExerciseModel --> ExerciseController : 23. UserExercise object
+        deactivate UserExerciseModel
+        
+        ' Attribuer points
+        ExerciseController -> UserModel : 24. increment('points', exercise.points_reward)
+        activate UserModel
+        UserModel -> DB : 25. UPDATE users SET points = points + ?
+        activate DB
+        DB --> UserModel : 26. Points mis à jour
+        deactivate DB
+        UserModel --> ExerciseController : 27. Points attribués
+        deactivate UserModel
+        
+        ' Mettre à jour progression
+        ExerciseController -> UserModel : 28. increment('exercises_completed')
+        activate UserModel
+        UserModel -> DB : 29. UPDATE users SET exercises_completed = exercises_completed + 1
+        activate DB
+        DB --> UserModel : 30. Progression mise à jour
+        deactivate DB
+        UserModel --> ExerciseController : 31. Progression mise à jour
+        deactivate UserModel
+        
+        ' Vérifier si niveau doit être mis à jour
+        ExerciseController -> UserModel : 32. updateLevelFromPoints()
+        activate UserModel
+        UserModel -> UserModel : 33. Calculer nouveau niveau\nbasé sur points totaux
+        UserModel -> DB : 34. UPDATE users SET level = ?
+        activate DB
+        DB --> UserModel : 35. Niveau mis à jour (si changement)
+        deactivate DB
+        UserModel --> ExerciseController : 36. Niveau vérifié/mis à jour
+        deactivate UserModel
+        
+        ExerciseController --> Frontend : 37. 200 OK\n{message: "Exercice complété", points_earned, new_level}
+        Frontend --> User : 38. Afficher succès + points gagnés
+    else Déjà complété
+        ExerciseController --> Frontend : 39. 400 Bad Request\n{error: "Exercice déjà complété"}
+        Frontend --> User : 40. Afficher message
+    end
+else Niveau insuffisant
+    ExerciseController --> Frontend : 41. 403 Forbidden\n{error: "Niveau insuffisant"}
+    Frontend --> User : 42. Afficher message + niveau requis
+end
+deactivate ExerciseController
+deactivate Frontend
+
+note right of UserModel
+  Progression automatique :
+  - Points attribués
+  - Nombre d'exercices complétés incrémenté
+  - Niveau recalculé automatiquement
+  - Seuils : 0-100 (débutant), 101-500 (intermédiaire), etc.
+end note
+
+' ============================================
+' DIAGRAMME 5 : SOUSCRIRE À UN ABONNEMENT
+' ============================================
+
+newpage Souscrire à un Abonnement
+title Souscrire à un Abonnement
+
+actor "Utilisateur" as User
+participant "Frontend\n(React)" as Frontend
+participant "SubscriptionController\n(Laravel)" as SubscriptionController
+participant "User Model\n(Laravel)" as UserModel
+participant "Subscription Model\n(Laravel)" as SubscriptionModel
+participant "UserSubscription Model\n(Laravel)" as UserSubscriptionModel
+participant "Payment Gateway\n(Externe)" as PaymentGateway
+database "Base de données\n(MySQL/SQLite)" as DB
+
+User -> Frontend : 1. Choisir un abonnement
+activate Frontend
+
+Frontend -> SubscriptionController : 2. POST /api/subscribe\n{subscription_id}\nHeader: Authorization: Bearer {token}
+activate SubscriptionController
+
+SubscriptionController -> SubscriptionController : 3. Vérifier token\n(auth:sanctum middleware)
+SubscriptionController -> UserModel : 4. auth()->user()
+activate UserModel
+UserModel -> DB : 5. SELECT user FROM token
+activate DB
+DB --> UserModel : 6. User authentifié
+deactivate DB
+UserModel --> SubscriptionController : 7. User object
+deactivate UserModel
+
+SubscriptionController -> SubscriptionModel : 8. findOrFail(subscription_id)
+activate SubscriptionModel
+SubscriptionModel -> DB : 9. SELECT * FROM subscriptions WHERE id
+activate DB
+DB --> SubscriptionModel : 10. Subscription trouvée\n(price, duration_days, features)
+deactivate DB
+SubscriptionModel --> SubscriptionController : 11. Subscription object
+deactivate SubscriptionModel
+
+' Vérifier paiement
+SubscriptionController -> PaymentGateway : 12. processPayment(user, subscription.price)
+activate PaymentGateway
+PaymentGateway -> PaymentGateway : 13. Traiter paiement\n(carte, PayPal, etc.)
+alt Paiement réussi
+    PaymentGateway --> SubscriptionController : 14. Payment success\n{transaction_id}
+else Paiement échoué
+    PaymentGateway --> SubscriptionController : 15. Payment failed\n{error}
+end
+deactivate PaymentGateway
+
+alt Paiement réussi
+    ' Créer UserSubscription
+    SubscriptionController -> UserSubscriptionModel : 16. create({user_id, subscription_id, start_date, end_date, status: 'active'})
+    activate UserSubscriptionModel
+    
+    UserSubscriptionModel -> UserSubscriptionModel : 17. Calculer dates\nstart_date = now()\nend_date = now() + duration_days
+    UserSubscriptionModel -> DB : 18. INSERT INTO user_subscriptions
+    activate DB
+    DB --> UserSubscriptionModel : 19. UserSubscription créé
+    deactivate DB
+    UserSubscriptionModel --> SubscriptionController : 20. UserSubscription object
+    deactivate UserSubscriptionModel
+    
+    ' Désactiver ancien abonnement si existe
+    SubscriptionController -> UserSubscriptionModel : 21. where('user_id', user.id)\n->where('status', 'active')\n->where('id', '!=', new_id)\n->update(['status' => 'expired'])
+    activate UserSubscriptionModel
+    UserSubscriptionModel -> DB : 22. UPDATE user_subscriptions SET status = 'expired'
+    activate DB
+    DB --> UserSubscriptionModel : 23. Anciens abonnements désactivés
+    deactivate DB
+    UserSubscriptionModel --> SubscriptionController : 24. Anciens abonnements mis à jour
+    deactivate UserSubscriptionModel
+    
+    SubscriptionController --> Frontend : 25. 200 OK\n{message: "Abonnement activé", subscription}
+    Frontend --> User : 26. Afficher succès
+    
+    ' Notification (extend - optionnel)
+    SubscriptionController -> SubscriptionController : 27. Envoyer notification\n(peut échouer silencieusement)
+    note right of SubscriptionController
+      Notification optionnelle :
+      - Peut être envoyée par email
+      - Peut être envoyée comme notification in-app
+      - Peut échouer sans affecter la souscription
+    end note
+else Paiement échoué
+    SubscriptionController --> Frontend : 28. 402 Payment Required\n{error: "Paiement échoué"}
+    Frontend --> User : 29. Afficher erreur + réessayer
+end
+deactivate SubscriptionController
+deactivate Frontend
+
+note right of PaymentGateway
+  Paiement :
+  - Peut être via Stripe, PayPal, etc.
+  - Transaction sécurisée
+  - Retour immédiat (succès/échec)
+end note
+
+' ============================================
+' DIAGRAMME 6 : ANALYSER UN REPAS (Premium)
+' ============================================
+
+newpage Analyser un Repas (Premium)
+title Analyser un Repas (Premium - API Edamam)
+
+actor "Utilisateur Premium" as PremiumUser
+participant "Frontend\n(React)" as Frontend
+participant "NutritionController\n(Laravel)" as NutritionController
+participant "User Model\n(Laravel)" as UserModel
+participant "MealAnalysis Model\n(Laravel)" as MealAnalysisModel
+participant "EdamamService\n(Laravel)" as EdamamService
+participant "API Edamam\n(Externe)" as EdamamAPI
+database "Base de données\n(MySQL/SQLite)" as DB
+
+PremiumUser -> Frontend : 1. Photographier ou décrire un repas
+activate Frontend
+
+Frontend -> NutritionController : 2. POST /api/nutrition/analyze\n{title, ingredients, photo}\nHeader: Authorization: Bearer {token}
+activate NutritionController
+
+NutritionController -> NutritionController : 3. Vérifier token\n(auth:sanctum middleware)
+NutritionController -> UserModel : 4. auth()->user()
+activate UserModel
+UserModel -> DB : 5. SELECT user FROM token
+activate DB
+DB --> UserModel : 6. User authentifié
+deactivate DB
+UserModel --> NutritionController : 7. User object
+deactivate UserModel
+
+' Vérifier abonnement Premium
+NutritionController -> UserModel : 8. hasPremiumSubscription()
+activate UserModel
+UserModel -> UserModel : 9. Vérifier user_subscriptions\nstatus = 'active' AND subscription.type = 'premium'
+UserModel -> DB : 10. SELECT user_subscriptions JOIN subscriptions\nWHERE user_id AND status = 'active'
+activate DB
+DB --> UserModel : 11. Abonnement actif trouvé ou null
+deactivate DB
+UserModel -> UserModel : 12. Vérifier si Premium
+alt Abonnement Premium actif
+    UserModel --> NutritionController : 13. true (Premium)
+else Pas Premium
+    UserModel --> NutritionController : 14. false (pas Premium)
+end
+deactivate UserModel
+
+alt Utilisateur Premium
+    ' Appeler API Edamam
+    NutritionController -> EdamamService : 15. analyzeMeal(ingredients, photo)
+    activate EdamamService
+    
+    EdamamService -> EdamamService : 16. Préparer requête API\n(ingredients, app_id, app_key)
+    EdamamService -> EdamamAPI : 17. POST /api/food-database/v2/parser\n{ingredients, ...}
+    activate EdamamAPI
+    
+    EdamamAPI -> EdamamAPI : 18. Analyser ingrédients\n(OCR si photo, parsing si texte)
+    alt Analyse réussie
+        EdamamAPI --> EdamamService : 19. 200 OK\n{nutrition: {calories, protein, carbs, fats, ...}}
+    else Analyse échouée
+        EdamamAPI --> EdamamService : 20. 400 Bad Request\n{error: "Ingrédients non reconnus"}
+    end
+    deactivate EdamamAPI
+    
+    alt Analyse réussie
+        EdamamService -> EdamamService : 21. Formater données nutritionnelles
+        EdamamService --> NutritionController : 22. Nutrition data\n{calories, macros, vitamines, ...}
+        deactivate EdamamService
+        
+        ' Sauvegarder analyse
+        NutritionController -> MealAnalysisModel : 23. create({user_id, title, ingredients, nutrition})
+        activate MealAnalysisModel
+        MealAnalysisModel -> DB : 24. INSERT INTO meal_analyses
+        activate DB
+        DB --> MealAnalysisModel : 25. MealAnalysis créé
+        deactivate DB
+        MealAnalysisModel --> NutritionController : 26. MealAnalysis object
+        deactivate MealAnalysisModel
+        
+        NutritionController --> Frontend : 27. 200 OK\n{meal_analysis, nutrition}
+        Frontend -> Frontend : 28. Afficher diagrammes nutritionnels\n(Recharts)
+        Frontend --> PremiumUser : 29. Afficher analyse complète
+    else Analyse échouée
+        EdamamService --> NutritionController : 30. Erreur API
+        NutritionController --> Frontend : 31. 400 Bad Request\n{error: "Impossible d'analyser le repas"}
+        Frontend --> PremiumUser : 32. Afficher erreur
+    end
+else Pas Premium
+    NutritionController --> Frontend : 33. 403 Forbidden\n{error: "Fonctionnalité Premium uniquement"}
+    Frontend --> PremiumUser : 34. Afficher message + bouton upgrade
+end
+deactivate NutritionController
+deactivate Frontend
+
+note right of EdamamAPI
+  API Edamam :
+  - Analyse nutritionnelle automatique
+  - Supporte photos (OCR) et texte
+  - Retourne calories, macros, vitamines
+  - Nécessite app_id et app_key
+end note
+
+note right of UserModel
+  Vérification Premium :
+  - Doit avoir un abonnement actif
+  - Type d'abonnement = 'premium'
+  - Status = 'active'
+end note
+
+' ============================================
+' DIAGRAMME 7 : CRÉER UNE VIDÉO (Admin)
+' ============================================
+
+newpage Créer une Vidéo (Administrateur)
+title Créer une Vidéo (Administrateur)
+
+actor "Administrateur" as Admin
+participant "Frontend\n(React)" as Frontend
+participant "VideoController\n(Laravel)" as VideoController
+participant "User Model\n(Laravel)" as UserModel
+participant "Video Model\n(Laravel)" as VideoModel
+database "Base de données\n(MySQL/SQLite)" as DB
+
+Admin -> Frontend : 1. Remplir formulaire création vidéo
+activate Frontend
+
+Frontend -> VideoController : 2. POST /api/videos\n{title, instructor, category, youtube_url, ...}\nHeader: Authorization: Bearer {token}
+activate VideoController
+
+VideoController -> VideoController : 3. Vérifier token\n(auth:sanctum middleware)
+VideoController -> UserModel : 4. auth()->user()
+activate UserModel
+UserModel -> DB : 5. SELECT user FROM token
+activate DB
+DB --> UserModel : 6. User authentifié
+deactivate DB
+UserModel --> VideoController : 7. User object
+deactivate UserModel
+
+' Vérifier rôle admin
+VideoController -> UserModel : 8. isAdmin()
+activate UserModel
+UserModel -> UserModel : 9. Vérifier user.role = 'admin'
+alt Rôle admin
+    UserModel --> VideoController : 10. true (admin)
+else Pas admin
+    UserModel --> VideoController : 11. false (pas admin)
+end
+deactivate UserModel
+
+alt Utilisateur admin
+    ' Valider données
+    VideoController -> VideoController : 12. validate(request, rules)
+    alt Données valides
+        VideoController -> VideoModel : 13. create(videoData)
+        activate VideoModel
+        VideoModel -> DB : 14. INSERT INTO videos
+        activate DB
+        DB --> VideoModel : 15. Video créée
+        deactivate DB
+        VideoModel --> VideoController : 16. Video object
+        deactivate VideoModel
+        
+        VideoController --> Frontend : 17. 201 Created\n{video}
+        Frontend --> Admin : 18. Afficher succès + rediriger
+    else Données invalides
+        VideoController --> Frontend : 19. 422 Unprocessable Entity\n{errors: {...}}
+        Frontend --> Admin : 20. Afficher erreurs de validation
+    end
+else Pas admin
+    VideoController --> Frontend : 21. 403 Forbidden\n{error: "Accès refusé"}
+    Frontend --> Admin : 22. Afficher erreur
+end
+deactivate VideoController
+deactivate Frontend
+
+note right of UserModel
+  Vérification admin :
+  - Middleware 'admin' vérifie user.role
+  - Seuls les admins peuvent créer/modifier/supprimer
+end note
+
+@enduml

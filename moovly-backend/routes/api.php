@@ -11,7 +11,10 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\CoachingController;
+use App\Http\Controllers\Api\CoachingGoalController;
+use App\Http\Controllers\Api\WorkoutPlanController;
 use App\Http\Controllers\Api\NutritionController;
+use App\Http\Controllers\Api\FeedbackController;
 
 // Route d'information sur l'API
 Route::get('/', function () {
@@ -125,6 +128,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/coaching/sessions/{id}', [CoachingController::class, 'destroy']);
     Route::post('/coaching/sessions/{id}/complete', [CoachingController::class, 'complete']);
 
+    // Objectifs de coaching (Premium uniquement)
+    Route::get('/coaching/goals', [CoachingGoalController::class, 'index']);
+    Route::post('/coaching/goals', [CoachingGoalController::class, 'store']);
+    Route::get('/coaching/goals/{id}', [CoachingGoalController::class, 'show']);
+    Route::put('/coaching/goals/{id}', [CoachingGoalController::class, 'update']);
+    Route::delete('/coaching/goals/{id}', [CoachingGoalController::class, 'destroy']);
+
+    // Plans d'entraînement (Premium uniquement)
+    Route::get('/coaching/workout-plan', [WorkoutPlanController::class, 'index']);
+    Route::get('/coaching/workout-plans', [WorkoutPlanController::class, 'list']);
+    Route::post('/coaching/workout-plan', [WorkoutPlanController::class, 'store']);
+    Route::post('/coaching/workout-plan/progress', [WorkoutPlanController::class, 'updateProgress']);
+    Route::post('/coaching/workout-plans/{id}/save', [WorkoutPlanController::class, 'save']);
+    Route::post('/coaching/workout-plans/{id}/activate', [WorkoutPlanController::class, 'activate']);
+    Route::delete('/coaching/workout-plans/{id}', [WorkoutPlanController::class, 'destroy']);
+
     // Nutrition avancée (Premium uniquement)
     Route::get('/nutrition/plans', [NutritionController::class, 'index']);
     Route::post('/nutrition/plans', [NutritionController::class, 'store']);
@@ -176,4 +195,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/admin/notifications/statistics', [NotificationController::class, 'statistics'])->middleware('admin');
     Route::put('/admin/notifications/{id}', [NotificationController::class, 'update'])->middleware('admin');
     Route::delete('/admin/notifications/{id}', [NotificationController::class, 'destroy'])->middleware('admin');
+
+    // Avis et commentaires (Feedbacks)
+    Route::get('/feedbacks', [FeedbackController::class, 'index']);
+    Route::post('/feedbacks', [FeedbackController::class, 'store']);
+    Route::delete('/feedbacks/{id}', [FeedbackController::class, 'destroy']);
+    
+    // Avis Admin
+    Route::get('/admin/feedbacks', [FeedbackController::class, 'adminIndex'])->middleware('admin');
+    Route::get('/admin/feedbacks/statistics', [FeedbackController::class, 'statistics'])->middleware('admin');
+    Route::delete('/admin/feedbacks/{id}', [FeedbackController::class, 'adminDestroy'])->middleware('admin');
 });

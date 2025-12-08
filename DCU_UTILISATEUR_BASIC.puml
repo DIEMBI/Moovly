@@ -1,0 +1,213 @@
+@startuml Diagramme de Cas d'Utilisation - Utilisateur Basic Moovly
+
+title Diagramme de Cas d'Utilisation - Utilisateur Basic
+
+' ============================================
+' ACTEUR
+' ============================================
+
+actor "Utilisateur\nBasic" as BasicUser
+
+' ============================================
+' PACKAGE 1 : AUTHENTIFICATION ET PROFIL
+' ============================================
+
+package "Authentification et Profil" {
+    usecase "S'inscrire" as UC_Register
+    usecase "Se connecter" as UC_Login
+    usecase "Se déconnecter" as UC_Logout
+    usecase "Vérifier son email" as UC_VerifyEmail
+    usecase "Consulter son profil" as UC_ViewProfile
+    usecase "Modifier son profil" as UC_EditProfile
+    usecase "Consulter les statistiques" as UC_ViewStats
+    
+    ' Cas d'utilisation inclus
+    usecase "Envoyer code de vérification" as UC_SendCode
+    usecase "Recevoir code de vérification" as UC_ReceiveCode
+    usecase "Calculer progression" as UC_CalculateProgress
+}
+
+' Relations d'inclusion - Authentification
+UC_Register ..> UC_SendCode : <<include>>
+UC_VerifyEmail ..> UC_ReceiveCode : <<include>>
+UC_ViewStats ..> UC_CalculateProgress : <<include>>
+
+' ============================================
+' PACKAGE 2 : VIDÉOS
+' ============================================
+
+package "Gestion des Vidéos" {
+    usecase "Consulter les vidéos" as UC_ListVideos
+    usecase "Consulter une vidéo" as UC_ViewVideo
+    usecase "Ajouter aux favoris" as UC_AddFavorite
+    usecase "Retirer des favoris" as UC_RemoveFavorite
+    usecase "Noter une vidéo" as UC_RateVideo
+    usecase "Consulter les avis" as UC_ViewRatings
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier limite d'abonnement" as UC_CheckVideoLimit
+}
+
+' Relations d'inclusion - Vidéos
+UC_ViewVideo ..> UC_CheckVideoLimit : <<include>>
+
+' Relations d'extension - Vidéos
+UC_ViewRatings ..> UC_RateVideo : <<extend>>
+
+' ============================================
+' PACKAGE 3 : EXERCICES
+' ============================================
+
+package "Gestion des Exercices" {
+    usecase "Consulter les exercices" as UC_ListExercises
+    usecase "Consulter un exercice" as UC_ViewExercise
+    usecase "Compléter un exercice" as UC_CompleteExercise
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier niveau utilisateur" as UC_CheckUserLevel
+    usecase "Attribuer points" as UC_AwardPoints
+    usecase "Mettre à jour progression" as UC_UpdateProgress
+}
+
+' Relations d'inclusion - Exercices
+UC_CompleteExercise ..> UC_CheckUserLevel : <<include>>
+UC_CompleteExercise ..> UC_AwardPoints : <<include>>
+UC_CompleteExercise ..> UC_UpdateProgress : <<include>>
+
+' ============================================
+' PACKAGE 4 : ABONNEMENTS
+' ============================================
+
+package "Gestion des Abonnements" {
+    usecase "Consulter les abonnements" as UC_ListSubscriptions
+    usecase "Souscrire à un abonnement" as UC_Subscribe
+    usecase "Consulter son abonnement actuel" as UC_ViewCurrentSubscription
+    usecase "Renouveler un abonnement" as UC_RenewSubscription
+    usecase "Annuler un abonnement" as UC_CancelSubscription
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier paiement" as UC_VerifyPayment
+    
+    ' Cas d'utilisation d'extension
+    usecase "Recevoir notification d'abonnement" as UC_ReceiveSubscriptionNotification
+}
+
+' Relations d'inclusion - Abonnements
+UC_Subscribe ..> UC_VerifyPayment : <<include>>
+
+' Relations d'extension - Abonnements
+UC_ReceiveSubscriptionNotification ..> UC_Subscribe : <<extend>>
+
+' ============================================
+' PACKAGE 5 : NOTIFICATIONS
+' ============================================
+
+package "Gestion des Notifications" {
+    usecase "Consulter les notifications" as UC_ListNotifications
+    usecase "Marquer une notification comme lue" as UC_MarkNotificationRead
+    usecase "Marquer toutes les notifications comme lues" as UC_MarkAllNotificationsRead
+    usecase "Configurer les préférences de notifications" as UC_ConfigureNotificationPrefs
+}
+
+' ============================================
+' PACKAGE 6 : AVIS ET FEEDBACKS
+' ============================================
+
+package "Avis et Feedbacks" {
+    usecase "Consulter les avis" as UC_ViewFeedbacks
+    usecase "Publier un avis" as UC_PublishFeedback
+    usecase "Supprimer son avis" as UC_DeleteOwnFeedback
+}
+
+' ============================================
+' ASSOCIATIONS ACTEUR - CAS D'UTILISATION
+' ============================================
+
+' Authentification et Profil
+BasicUser --> UC_Register
+BasicUser --> UC_Login
+BasicUser --> UC_Logout
+BasicUser --> UC_VerifyEmail
+BasicUser --> UC_ViewProfile
+BasicUser --> UC_EditProfile
+BasicUser --> UC_ViewStats
+
+' Vidéos
+BasicUser --> UC_ListVideos
+BasicUser --> UC_ViewVideo
+BasicUser --> UC_AddFavorite
+BasicUser --> UC_RemoveFavorite
+BasicUser --> UC_RateVideo
+BasicUser --> UC_ViewRatings
+
+' Exercices
+BasicUser --> UC_ListExercises
+BasicUser --> UC_ViewExercise
+BasicUser --> UC_CompleteExercise
+
+' Abonnements
+BasicUser --> UC_ListSubscriptions
+BasicUser --> UC_Subscribe
+BasicUser --> UC_ViewCurrentSubscription
+BasicUser --> UC_RenewSubscription
+BasicUser --> UC_CancelSubscription
+
+' Notifications
+BasicUser --> UC_ListNotifications
+BasicUser --> UC_MarkNotificationRead
+BasicUser --> UC_MarkAllNotificationsRead
+BasicUser --> UC_ConfigureNotificationPrefs
+
+' Avis et Feedbacks
+BasicUser --> UC_ViewFeedbacks
+BasicUser --> UC_PublishFeedback
+BasicUser --> UC_DeleteOwnFeedback
+
+' ============================================
+' NOTES EXPLICATIVES
+' ============================================
+
+note right of UC_CheckVideoLimit
+  Vérifie la limite de vidéos
+  pour les utilisateurs Basic :
+  Accès illimité aux vidéos
+end note
+
+note right of UC_CheckUserLevel
+  Vérifie que l'utilisateur Basic
+  peut accéder aux exercices
+  (niveaux débutant et intermédiaire)
+end note
+
+note bottom of UC_ReceiveSubscriptionNotification
+  Extension conditionnelle :
+  Se déclenche automatiquement
+  après une souscription réussie
+  (si notifications activées)
+end note
+
+note bottom of UC_ViewRatings
+  Extension conditionnelle :
+  L'utilisateur peut consulter
+  les avis avant de noter une vidéo
+end note
+
+legend right
+  **Acteur :**
+  - Utilisateur Basic
+  
+  **Droits d'accès :**
+  - Vidéos : Accès illimité
+  - Exercices : Niveaux débutant et intermédiaire
+  - Favoris : Oui (ajouter/retirer)
+  - Notation : Oui (noter et consulter les avis)
+  - Pas d'accès : Coaching, Nutrition
+  
+  **Relations :**
+  |<b>--></b>| Association (utilisateur peut exécuter) |
+  |<b>..></b>| Include (toujours exécuté) |
+  |<b>..></b>| Extend (conditionnel) |
+endlegend
+
+@enduml
+

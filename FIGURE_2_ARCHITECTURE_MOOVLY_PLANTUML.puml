@@ -1,0 +1,57 @@
+@startuml Figure_2_Architecture_Moovly
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam componentStyle rectangle
+
+title Figure 2 : Architecture de l'application Moovly
+
+package "FRONTEND (React 19 - PWA)" #E6F7FF {
+    component [Composants React\n+ Ant Design] as Components #BAE7FF
+    component [Context API\n(État global)] as ContextAPI #BAE7FF
+    component [React Router DOM] as Router #BAE7FF
+    component [Service Worker\n(PWA)] as ServiceWorker #BAE7FF
+    
+    Components -[hidden]- ContextAPI
+    Components -[hidden]- Router
+    Components -[hidden]- ServiceWorker
+}
+
+package "BACKEND (Laravel 12 - API REST)" #F6FFED {
+    component [Controllers\n(API)] as Controllers #D9F7BE
+    component [Services\n(Métier)] as Services #D9F7BE
+    component [Models\n(Eloquent ORM)] as Models #D9F7BE
+    component [Laravel Sanctum\n(Authentification)] as Sanctum #D9F7BE
+    
+    Controllers --> Services
+    Controllers --> Sanctum
+    Services --> Models
+}
+
+database "BASE DE DONNÉES (MySQL)" #FFFBE6 {
+    component [Tables:\nUsers, Subscriptions,\nExercises, Videos,\nNotifications, Nutrition,\nCoaching] as Tables #FFF1B8
+}
+
+Components -->|HTTP/JSON\n(Laravel Sanctum Token)| Controllers
+Models -->|Eloquent ORM| Tables
+
+note right of Components
+  • React 19.1.1
+  • Ant Design 5.26.7
+  • React Router DOM 7.8.0
+  • Context API
+end note
+
+note right of Controllers
+  • Laravel 12
+  • Architecture MVC
+  • API REST
+end note
+
+note right of Tables
+  • MySQL
+  • Eloquent ORM
+  • Migrations
+end note
+
+@enduml
+

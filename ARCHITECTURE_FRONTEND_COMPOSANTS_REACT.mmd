@@ -1,0 +1,124 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#1890ff', 'primaryTextColor':'#fff', 'primaryBorderColor':'#1890ff', 'lineColor':'#1890ff', 'secondaryColor':'#52c41a', 'tertiaryColor':'#faad14'}}}%%
+
+graph TB
+    subgraph App["📱 App.js (Composant racine)"]
+        Router["🧭 React Router DOM<br/>Routes & Navigation"]
+        ConfigProvider["⚙️ ConfigProvider<br/>(Ant Design)"]
+    end
+    
+    subgraph Context["🔄 Context API (État global)"]
+        NotificationContext["📬 NotificationContext<br/>• unreadCount<br/>• refreshUnreadCount<br/>• Polling 30s"]
+        VideoContext["🎥 VideoContext<br/>• videos[]<br/>• fetchVideos()<br/>• addVideo()<br/>• editVideo()<br/>• deleteVideo()"]
+    end
+    
+    subgraph Components["📦 Composants React (28 composants)"]
+        direction TB
+        
+        subgraph Auth["🔐 Authentification"]
+            LoginForm["LoginForm.js"]
+            RegisterForm["RegisterForm.js"]
+            EmailVerification["EmailVerification.js"]
+        end
+        
+        subgraph Main["🏠 Composants principaux"]
+            Dashboard["Dashboard.js<br/>• Menu latéral<br/>• Navigation<br/>• Header"]
+            UserProfile["UserProfile.js<br/>• Profil utilisateur<br/>• Modification"]
+            Table["Table.js<br/>• Statistiques<br/>• Tableau de bord"]
+        end
+        
+        subgraph Videos["🎥 Vidéos"]
+            PopularVideos["PopularVideos.js<br/>• Liste vidéos<br/>• Recherche<br/>• Filtres"]
+            Videos["Videos.js<br/>• Vidéos entraînement"]
+            Favorites["Favorites.js<br/>• Vidéos favorites"]
+            VideoManagement["VideoManagement.js<br/>• CRUD vidéos (Admin)"]
+        end
+        
+        subgraph Exercises["💪 Exercices & Niveaux"]
+            Exercise["Exercise.js<br/>• Exercices par niveau"]
+            Levels["Levels.js<br/>• Système de niveaux"]
+            ExerciseManagement["ExerciseManagement.js<br/>• CRUD exercices (Admin)"]
+        end
+        
+        subgraph Premium["⭐ Fonctionnalités Premium"]
+            Nutrition["Nutrition.js<br/>• Nutrition avancée<br/>• API Edamam"]
+            Coaching["Coaching.js<br/>• Coaching personnalisé<br/>• Plans d'entraînement"]
+        end
+        
+        subgraph Subscription["💳 Abonnements"]
+            UserSubscription["UserSubscription.js<br/>• Gestion abonnements"]
+            AddSubscription["AddSubscription.js<br/>• Ajout abonnement (Admin)"]
+            UpgradeBanner["UpgradeBanner.js<br/>• Bannière upgrade"]
+        end
+        
+        subgraph Admin["⚙️ Administration"]
+            UserManagement["UserManagement.js<br/>• Gestion utilisateurs"]
+            AdminNotificationManagement["AdminNotificationManagement.js<br/>• Gestion notifications"]
+            AdminFeedbackManagement["AdminFeedbackManagement.js<br/>• Gestion avis"]
+        end
+        
+        subgraph Support["❓ Aide & Support"]
+            HelpAndSupport["HelpAndSupport.js"]
+            Guide["Guide.js"]
+            Privacy["Privacy.js"]
+            Terms["Terms.js"]
+        end
+        
+        subgraph Community["👥 Communauté"]
+            PopularUsers["PopularUsers.js<br/>• Utilisateurs populaires"]
+        end
+    end
+    
+    subgraph Utils["🛠️ Utilitaires"]
+        API["config/api.js<br/>• Requêtes HTTP<br/>• Authentification<br/>• Gestion tokens"]
+        AuthUtils["utils/auth.js<br/>• Fonctions auth"]
+        SubscriptionUtils["utils/subscription.js<br/>• Vérification abonnements"]
+        NotificationUtils["utils/notifications.js"]
+    end
+    
+    subgraph Storage["💾 Stockage"]
+        LocalStorage["LocalStorage<br/>• auth_token<br/>• user data<br/>• Préférences"]
+    end
+    
+    subgraph Backend["⚙️ Backend Laravel API"]
+        Controllers["Controllers API"]
+        Models["Models Eloquent"]
+        Database["Base de données MySQL"]
+    end
+    
+    App --> ConfigProvider
+    ConfigProvider --> Router
+    Router --> Components
+    App --> Context
+    
+    Components --> Context
+    Components --> Utils
+    Components --> Storage
+    
+    Context --> API
+    Utils --> API
+    
+    API -->|HTTP/JSON<br/>Laravel Sanctum| Backend
+    Backend --> Controllers
+    Controllers --> Models
+    Models --> Database
+    
+    Dashboard --> PopularVideos
+    Dashboard --> UserProfile
+    Dashboard --> Table
+    Dashboard --> Nutrition
+    Dashboard --> Coaching
+    Dashboard --> Exercise
+    Dashboard --> Levels
+    
+    style App fill:#e6f7ff,stroke:#1890ff,stroke-width:3px
+    style Context fill:#fff1b8,stroke:#faad14,stroke-width:3px
+    style Components fill:#f6ffed,stroke:#52c41a,stroke-width:3px
+    style Utils fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Storage fill:#fffbe6,stroke:#faad14,stroke-width:2px
+    style Backend fill:#f0f0f0,stroke:#333,stroke-width:2px
+    style Dashboard fill:#bae7ff,stroke:#1890ff,stroke-width:2px
+    style NotificationContext fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style VideoContext fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style Router fill:#bae7ff,stroke:#1890ff,stroke-width:2px
+    style API fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+

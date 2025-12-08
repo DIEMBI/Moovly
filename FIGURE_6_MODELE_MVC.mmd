@@ -1,0 +1,82 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#1890ff', 'primaryTextColor':'#fff', 'primaryBorderColor':'#1890ff', 'lineColor':'#1890ff', 'secondaryColor':'#52c41a', 'tertiaryColor':'#faad14'}}}%%
+
+graph TB
+    subgraph Frontend["🖥️ FRONTEND (React)"]
+        direction LR
+        UserAction["👤 Action Utilisateur<br/>(Clic, Formulaire)"]
+        HTTPRequest["📡 Requête HTTP<br/>(GET, POST, PUT, DELETE)"]
+        
+        UserAction --> HTTPRequest
+    end
+    
+    subgraph Backend["⚙️ BACKEND (Laravel - MVC)"]
+        direction TB
+        
+        subgraph Routes["📍 Routes (routes/api.php)"]
+            Route["Route::get('/videos',<br/>VideoController::index)"]
+        end
+        
+        subgraph Middleware["🛡️ Middleware"]
+            Auth["Authentification<br/>(Laravel Sanctum)"]
+            CORS["CORS"]
+            Validation["Validation"]
+        end
+        
+        subgraph Controller["🎮 CONTROLLER (C)"]
+            direction TB
+            VideoController["VideoController<br/>• index()<br/>• store()<br/>• update()<br/>• destroy()"]
+            AuthController["AuthController<br/>• login()<br/>• register()"]
+            NutritionController["NutritionController<br/>• analyze()"]
+        end
+        
+        subgraph Service["🔧 Services (Logique Métier)"]
+            EdamamService["EdamamService<br/>(API Nutrition)"]
+        end
+        
+        subgraph Model["📊 MODEL (M)"]
+            direction TB
+            VideoModel["Video Model<br/>(Eloquent ORM)"]
+            UserModel["User Model<br/>(Eloquent ORM)"]
+            ExerciseModel["Exercise Model<br/>(Eloquent ORM)"]
+        end
+        
+        Route --> Middleware
+        Middleware --> Controller
+        Controller --> Service
+        Controller --> Model
+    end
+    
+    subgraph Database["💾 BASE DE DONNÉES (MySQL)"]
+        direction TB
+        Tables["📋 Tables:<br/>• users<br/>• videos<br/>• exercises<br/>• subscriptions"]
+    end
+    
+    subgraph View["🖼️ VIEW (V) - Réponses JSON"]
+        direction TB
+        JSONResponse["📄 Réponse JSON<br/>{<br/>  'data': [...],<br/>  'message': '...'<br/>}"]
+    end
+    
+    HTTPRequest --> Routes
+    Model -->|"Eloquent ORM<br/>(Requêtes SQL)"| Database
+    Database -->|"Données"| Model
+    Model -->|"Données formatées"| Controller
+    Controller -->|"Réponse JSON"| View
+    View -->|"HTTP Response"| Frontend
+    
+    style Frontend fill:#e6f7ff,stroke:#1890ff,stroke-width:3px
+    style Backend fill:#f6ffed,stroke:#52c41a,stroke-width:3px
+    style Controller fill:#fff1b8,stroke:#faad14,stroke-width:3px
+    style Model fill:#fff1b8,stroke:#faad14,stroke-width:3px
+    style View fill:#fff1b8,stroke:#faad14,stroke-width:3px
+    style Database fill:#fffbe6,stroke:#faad14,stroke-width:3px
+    style Routes fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Middleware fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Service fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style VideoController fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style AuthController fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style NutritionController fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style VideoModel fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style UserModel fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style ExerciseModel fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style JSONResponse fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+

@@ -15,6 +15,7 @@ import {
   MailOutlined,
   TrophyOutlined,
   CalendarOutlined,
+  ReloadOutlined,
 } from '@ant-design/icons';
 import api from '../config/api';
 import { useNotifications } from '../context/NotificationContext';
@@ -79,10 +80,16 @@ const Notification = () => {
     try {
       setLoading(true);
       const notificationsData = await api.get('/notifications');
-      setNotifications(notificationsData);
+      // S'assurer que c'est un tableau
+      const notificationsArray = Array.isArray(notificationsData) ? notificationsData : (notificationsData.data || []);
+      setNotifications(notificationsArray);
     } catch (error) {
-      message.error('Erreur lors du chargement des notifications');
-      console.error(error);
+      console.error('Erreur lors du chargement des notifications:', error);
+      // Ne pas afficher d'erreur si c'est juste une erreur d'authentification
+      if (!error.message || (!error.message.includes('Unauthenticated') && !error.message.includes('401'))) {
+        message.error('Erreur lors du chargement des notifications');
+      }
+      setNotifications([]);
     } finally {
       setLoading(false);
     }
@@ -92,32 +99,52 @@ const Notification = () => {
     try {
       const count = await api.get('/notifications/count');
       setUnreadCount(count.count || 0);
+      // Mettre à jour le contexte global
+      if (refreshUnreadCount) {
+        refreshUnreadCount();
+      }
     } catch (error) {
       console.error('Erreur lors du chargement du nombre de notifications non lues:', error);
+      // Si erreur d'authentification, mettre à 0
+      if (error.message && (error.message.includes('Unauthenticated') || error.message.includes('401'))) {
+        setUnreadCount(0);
+      }
     }
   };
 
   const handleMarkAsRead = async (id) => {
     try {
       await api.post(`/notifications/${id}/read`);
+      // Mettre à jour immédiatement l'état local pour un feedback visuel rapide
+      setNotifications(prev => prev.map(notif => 
+        notif.id === id ? { ...notif, is_read: true, read_at: new Date().toISOString() } : notif
+      ));
       await fetchNotifications();
       await fetchUnreadCount();
       refreshUnreadCount(); // Mettre à jour le contexte
       message.success('Notification marquée comme lue');
     } catch (error) {
-      message.error('Erreur lors de la mise à jour');
+      console.error('Erreur lors de la mise à jour:', error);
+      message.error(error.message || 'Erreur lors de la mise à jour');
     }
   };
 
   const handleMarkAllAsRead = async () => {
     try {
       await api.post('/notifications/read-all');
+      // Mettre à jour immédiatement l'état local pour un feedback visuel rapide
+      setNotifications(prev => prev.map(notif => ({
+        ...notif,
+        is_read: true,
+        read_at: notif.read_at || new Date().toISOString()
+      })));
       await fetchNotifications();
       await fetchUnreadCount();
       refreshUnreadCount(); // Mettre à jour le contexte
       message.success('Toutes les notifications ont été marquées comme lues');
     } catch (error) {
-      message.error('Erreur lors de la mise à jour');
+      console.error('Erreur lors de la mise à jour:', error);
+      message.error(error.message || 'Erreur lors de la mise à jour');
     }
   };
 
@@ -228,15 +255,28 @@ const Notification = () => {
               </span>
             }
             extra={
-              unreadCount > 0 && (
+              <Space>
+                {unreadCount > 0 && (
+                  <Button 
+                    type="link" 
+                    onClick={handleMarkAllAsRead}
+                    style={{ fontSize: isSmallScreen ? 12 : 14 }}
+                  >
+                    Tout marquer comme lu
+                  </Button>
+                )}
                 <Button 
                   type="link" 
-                  onClick={handleMarkAllAsRead}
+                  icon={<ReloadOutlined />}
+                  onClick={() => {
+                    fetchNotifications();
+                    fetchUnreadCount();
+                  }}
                   style={{ fontSize: isSmallScreen ? 12 : 14 }}
                 >
-                  Tout marquer comme lu
+                  Actualiser
                 </Button>
-              )
+              </Space>
             }
           >
             {loading ? (
@@ -249,11 +289,15 @@ const Notification = () => {
                 renderItem={(item) => (
                   <List.Item
                     style={{
-                      backgroundColor: item.read_at ? '#fff' : '#f0f5ff',
+                      backgroundColor: (item.read_at || item.is_read) ? '#fff' : '#f0f5ff',
                       padding: '10px 15px',
-                      cursor: 'pointer',
+                      cursor: (item.read_at || item.is_read) ? 'default' : 'pointer',
                     }}
-                    onClick={() => !item.read_at && handleMarkAsRead(item.id)}
+                    onClick={() => {
+                      if (!item.read_at && !item.is_read) {
+                        handleMarkAsRead(item.id);
+                      }
+                    }}
                   >
                     <List.Item.Meta
                       avatar={
@@ -269,8 +313,8 @@ const Notification = () => {
                       }
                       title={
                         <Space wrap>
-                          <Text strong={!item.read_at} style={{ wordBreak: 'break-word' }}>{item.title || item.message}</Text>
-                          {!item.read_at && <Tag color="blue">Nouveau</Tag>}
+                          <Text strong={!(item.read_at || item.is_read)} style={{ wordBreak: 'break-word' }}>{item.title || item.message}</Text>
+                          {!(item.read_at || item.is_read) && <Tag color="blue">Nouveau</Tag>}
                           <Tag color={getNotificationTagColor(item.type || 'info')}>
                             {getNotificationLabel(item.type || 'info')}
                           </Tag>

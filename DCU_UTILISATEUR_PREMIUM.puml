@@ -1,0 +1,293 @@
+@startuml Diagramme de Cas d'Utilisation - Utilisateur Premium Moovly
+
+title Diagramme de Cas d'Utilisation - Utilisateur Premium
+
+' ============================================
+' ACTEUR
+' ============================================
+
+actor "Utilisateur\nPremium" as PremiumUser
+
+' ============================================
+' PACKAGE 1 : AUTHENTIFICATION ET PROFIL
+' ============================================
+
+package "Authentification et Profil" {
+    usecase "S'inscrire" as UC_Register
+    usecase "Se connecter" as UC_Login
+    usecase "Se déconnecter" as UC_Logout
+    usecase "Vérifier son email" as UC_VerifyEmail
+    usecase "Consulter son profil" as UC_ViewProfile
+    usecase "Modifier son profil" as UC_EditProfile
+    usecase "Consulter les statistiques" as UC_ViewStats
+    
+    ' Cas d'utilisation inclus
+    usecase "Envoyer code de vérification" as UC_SendCode
+    usecase "Recevoir code de vérification" as UC_ReceiveCode
+    usecase "Calculer progression" as UC_CalculateProgress
+}
+
+' Relations d'inclusion - Authentification
+UC_Register ..> UC_SendCode : <<include>>
+UC_VerifyEmail ..> UC_ReceiveCode : <<include>>
+UC_ViewStats ..> UC_CalculateProgress : <<include>>
+
+' ============================================
+' PACKAGE 2 : VIDÉOS
+' ============================================
+
+package "Gestion des Vidéos" {
+    usecase "Consulter les vidéos" as UC_ListVideos
+    usecase "Consulter une vidéo" as UC_ViewVideo
+    usecase "Ajouter aux favoris" as UC_AddFavorite
+    usecase "Retirer des favoris" as UC_RemoveFavorite
+    usecase "Noter une vidéo" as UC_RateVideo
+    usecase "Consulter les avis" as UC_ViewRatings
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier limite d'abonnement" as UC_CheckVideoLimit
+}
+
+' Relations d'inclusion - Vidéos
+UC_ViewVideo ..> UC_CheckVideoLimit : <<include>>
+
+' Relations d'extension - Vidéos
+UC_ViewRatings ..> UC_RateVideo : <<extend>>
+
+' ============================================
+' PACKAGE 3 : EXERCICES
+' ============================================
+
+package "Gestion des Exercices" {
+    usecase "Consulter les exercices" as UC_ListExercises
+    usecase "Consulter un exercice" as UC_ViewExercise
+    usecase "Compléter un exercice" as UC_CompleteExercise
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier niveau utilisateur" as UC_CheckUserLevel
+    usecase "Attribuer points" as UC_AwardPoints
+    usecase "Mettre à jour progression" as UC_UpdateProgress
+}
+
+' Relations d'inclusion - Exercices
+UC_CompleteExercise ..> UC_CheckUserLevel : <<include>>
+UC_CompleteExercise ..> UC_AwardPoints : <<include>>
+UC_CompleteExercise ..> UC_UpdateProgress : <<include>>
+
+' ============================================
+' PACKAGE 4 : ABONNEMENTS
+' ============================================
+
+package "Gestion des Abonnements" {
+    usecase "Consulter les abonnements" as UC_ListSubscriptions
+    usecase "Souscrire à un abonnement" as UC_Subscribe
+    usecase "Consulter son abonnement actuel" as UC_ViewCurrentSubscription
+    usecase "Renouveler un abonnement" as UC_RenewSubscription
+    usecase "Annuler un abonnement" as UC_CancelSubscription
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier paiement" as UC_VerifyPayment
+    
+    ' Cas d'utilisation d'extension
+    usecase "Recevoir notification d'abonnement" as UC_ReceiveSubscriptionNotification
+}
+
+' Relations d'inclusion - Abonnements
+UC_Subscribe ..> UC_VerifyPayment : <<include>>
+
+' Relations d'extension - Abonnements
+UC_ReceiveSubscriptionNotification ..> UC_Subscribe : <<extend>>
+
+' ============================================
+' PACKAGE 5 : COACHING PERSONNALISÉ (Premium)
+' ============================================
+
+package "Coaching Personnalisé\n(Premium uniquement)" {
+    usecase "Consulter les sessions\nde coaching" as UC_ListCoachingSessions
+    usecase "Créer une session\nde coaching" as UC_CreateCoachingSession
+    usecase "Modifier une session\nde coaching" as UC_EditCoachingSession
+    usecase "Supprimer une session\nde coaching" as UC_DeleteCoachingSession
+    usecase "Compléter une session" as UC_CompleteCoachingSession
+    usecase "Consulter les objectifs\nde coaching" as UC_ListCoachingGoals
+    usecase "Créer un objectif\nde coaching" as UC_CreateCoachingGoal
+    usecase "Consulter le plan\nd'entraînement" as UC_ViewWorkoutPlan
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier abonnement\nPremium" as UC_CheckPremiumSubscription
+}
+
+' Relations d'inclusion - Coaching
+UC_ListCoachingSessions ..> UC_CheckPremiumSubscription : <<include>>
+UC_CreateCoachingSession ..> UC_CheckPremiumSubscription : <<include>>
+UC_EditCoachingSession ..> UC_CheckPremiumSubscription : <<include>>
+UC_DeleteCoachingSession ..> UC_CheckPremiumSubscription : <<include>>
+UC_CompleteCoachingSession ..> UC_CheckPremiumSubscription : <<include>>
+UC_ListCoachingGoals ..> UC_CheckPremiumSubscription : <<include>>
+UC_CreateCoachingGoal ..> UC_CheckPremiumSubscription : <<include>>
+UC_ViewWorkoutPlan ..> UC_CheckPremiumSubscription : <<include>>
+
+' ============================================
+' PACKAGE 6 : NUTRITION AVANCÉE (Premium)
+' ============================================
+
+package "Nutrition Avancée\n(Premium uniquement)" {
+    usecase "Consulter les plans\nnutritionnels" as UC_ListNutritionPlans
+    usecase "Analyser un repas" as UC_AnalyzeMeal
+    usecase "Consulter l'historique\ndes analyses" as UC_ViewMealHistory
+    usecase "Générer un plan\nnutritionnel hebdomadaire" as UC_GenerateWeeklyPlan
+    
+    ' Cas d'utilisation inclus
+    usecase "Appeler API Edamam" as UC_CallEdamamAPI
+}
+
+' Relations d'inclusion - Nutrition
+UC_AnalyzeMeal ..> UC_CheckPremiumSubscription : <<include>>
+UC_AnalyzeMeal ..> UC_CallEdamamAPI : <<include>>
+UC_ListNutritionPlans ..> UC_CheckPremiumSubscription : <<include>>
+UC_ViewMealHistory ..> UC_CheckPremiumSubscription : <<include>>
+UC_GenerateWeeklyPlan ..> UC_CheckPremiumSubscription : <<include>>
+
+' ============================================
+' PACKAGE 7 : NOTIFICATIONS
+' ============================================
+
+package "Gestion des Notifications" {
+    usecase "Consulter les notifications" as UC_ListNotifications
+    usecase "Marquer une notification\ncomme lue" as UC_MarkNotificationRead
+    usecase "Marquer toutes les notifications\ncomme lues" as UC_MarkAllNotificationsRead
+    usecase "Configurer les préférences\nde notifications" as UC_ConfigureNotificationPrefs
+}
+
+' ============================================
+' PACKAGE 8 : AVIS ET FEEDBACKS
+' ============================================
+
+package "Avis et Feedbacks" {
+    usecase "Consulter les avis" as UC_ViewFeedbacks
+    usecase "Publier un avis" as UC_PublishFeedback
+    usecase "Supprimer son avis" as UC_DeleteOwnFeedback
+}
+
+' ============================================
+' ASSOCIATIONS ACTEUR - CAS D'UTILISATION
+' ============================================
+
+' Authentification et Profil
+PremiumUser --> UC_Register
+PremiumUser --> UC_Login
+PremiumUser --> UC_Logout
+PremiumUser --> UC_VerifyEmail
+PremiumUser --> UC_ViewProfile
+PremiumUser --> UC_EditProfile
+PremiumUser --> UC_ViewStats
+
+' Vidéos
+PremiumUser --> UC_ListVideos
+PremiumUser --> UC_ViewVideo
+PremiumUser --> UC_AddFavorite
+PremiumUser --> UC_RemoveFavorite
+PremiumUser --> UC_RateVideo
+PremiumUser --> UC_ViewRatings
+
+' Exercices
+PremiumUser --> UC_ListExercises
+PremiumUser --> UC_ViewExercise
+PremiumUser --> UC_CompleteExercise
+
+' Abonnements
+PremiumUser --> UC_ListSubscriptions
+PremiumUser --> UC_Subscribe
+PremiumUser --> UC_ViewCurrentSubscription
+PremiumUser --> UC_RenewSubscription
+PremiumUser --> UC_CancelSubscription
+
+' Coaching Personnalisé
+PremiumUser --> UC_ListCoachingSessions
+PremiumUser --> UC_CreateCoachingSession
+PremiumUser --> UC_EditCoachingSession
+PremiumUser --> UC_DeleteCoachingSession
+PremiumUser --> UC_CompleteCoachingSession
+PremiumUser --> UC_ListCoachingGoals
+PremiumUser --> UC_CreateCoachingGoal
+PremiumUser --> UC_ViewWorkoutPlan
+
+' Nutrition Avancée
+PremiumUser --> UC_ListNutritionPlans
+PremiumUser --> UC_AnalyzeMeal
+PremiumUser --> UC_ViewMealHistory
+PremiumUser --> UC_GenerateWeeklyPlan
+
+' Notifications
+PremiumUser --> UC_ListNotifications
+PremiumUser --> UC_MarkNotificationRead
+PremiumUser --> UC_MarkAllNotificationsRead
+PremiumUser --> UC_ConfigureNotificationPrefs
+
+' Avis et Feedbacks
+PremiumUser --> UC_ViewFeedbacks
+PremiumUser --> UC_PublishFeedback
+PremiumUser --> UC_DeleteOwnFeedback
+
+' ============================================
+' NOTES EXPLICATIVES
+' ============================================
+
+note right of UC_CheckVideoLimit
+  Vérifie la limite de vidéos
+  pour les utilisateurs Premium :
+  Accès illimité aux vidéos
+end note
+
+note right of UC_CheckUserLevel
+  Vérifie que l'utilisateur Premium
+  peut accéder aux exercices
+  (tous les niveaux : débutant,
+  intermédiaire, avancé)
+end note
+
+note right of UC_CheckPremiumSubscription
+  Ce cas d'utilisation est inclus
+  dans tous les cas d'utilisation
+  nécessitant un abonnement Premium
+  (Coaching et Nutrition)
+end note
+
+note bottom of UC_ReceiveSubscriptionNotification
+  Extension conditionnelle :
+  Se déclenche automatiquement
+  après une souscription réussie
+  (si notifications activées)
+end note
+
+note bottom of UC_ViewRatings
+  Extension conditionnelle :
+  L'utilisateur peut consulter
+  les avis avant de noter une vidéo
+end note
+
+note right of UC_CallEdamamAPI
+  Appel à l'API externe Edamam
+  pour l'analyse nutritionnelle
+  des repas
+end note
+
+legend right
+  **Acteur :**
+  - Utilisateur Premium
+  
+  **Droits d'accès :**
+  - Vidéos : Accès illimité
+  - Exercices : Tous les niveaux (débutant, intermédiaire, avancé)
+  - Favoris : Oui (ajouter/retirer)
+  - Notation : Oui (noter et consulter les avis)
+  - Coaching : Oui (sessions, objectifs, plans d'entraînement)
+  - Nutrition : Oui (analyse de repas, plans nutritionnels)
+  
+  **Relations :**
+  |<b>--></b>| Association (utilisateur peut exécuter) |
+  |<b>..></b>| Include (toujours exécuté) |
+  |<b>..></b>| Extend (conditionnel) |
+endlegend
+
+@enduml
+

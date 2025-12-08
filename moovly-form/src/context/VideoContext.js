@@ -75,21 +75,35 @@ export const VideoProvider = ({ children }) => {
   const deleteVideo = async (id) => {
     try {
       console.log('🗑️ Suppression de la vidéo ID:', id);
+      
+      // Vérifier que l'ID est valide
+      if (!id) {
+        throw new Error('ID de vidéo invalide');
+      }
+      
       const response = await api.delete(`/videos/${id}`);
       console.log('✅ Réponse de suppression:', response);
       
-      // Filtrer la vidéo supprimée de la liste
-      // Gérer les cas où l'ID peut être un string ou un number
-      setVideos((prev) => prev.filter((v) => String(v.id) !== String(id) && v.id !== id));
+      // Filtrer la vidéo supprimée de la liste immédiatement pour un feedback visuel rapide
+      setVideos((prev) => prev.filter((v) => {
+        // Gérer les cas où l'ID peut être un string ou un number
+        return String(v.id) !== String(id) && v.id !== id;
+      }));
+      
       message.success("Vidéo supprimée avec succès");
       
       // Recharger les vidéos pour s'assurer que tout est à jour
       await fetchVideos();
+      
+      return response;
     } catch (error) {
       console.error('❌ Erreur lors de la suppression:', error);
-      console.error('Détails:', error.response?.data);
-      message.error(error.message || "Erreur lors de la suppression");
-      throw error;
+      console.error('Détails:', error.response?.data || error.message);
+      
+      // Ne pas afficher de message d'erreur ici car handleDelete le gère déjà
+      // Mais on peut ajouter des détails pour le debug
+      const errorMessage = error.response?.data?.message || error.message || "Erreur lors de la suppression";
+      throw new Error(errorMessage);
     }
   };
 

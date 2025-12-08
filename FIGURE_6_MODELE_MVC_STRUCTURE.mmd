@@ -1,0 +1,58 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#1890ff', 'primaryTextColor':'#fff', 'primaryBorderColor':'#1890ff', 'lineColor':'#1890ff', 'secondaryColor':'#52c41a', 'tertiaryColor':'#faad14'}}}%%
+
+graph TB
+    subgraph Root["📁 moovly-backend/"]
+        direction TB
+        
+        subgraph App["📁 app/"]
+            direction TB
+            
+            subgraph Http["📁 Http/"]
+                direction TB
+                
+                subgraph Controllers["📁 Controllers/"]
+                    direction TB
+                    ApiControllers["📁 Api/<br/># Contrôleurs API<br/>• AuthController.php<br/>• VideoController.php<br/>• ExerciseController.php<br/>• NutritionController.php<br/>• etc."]
+                end
+                
+                Middleware["📁 Middleware/<br/># Middlewares<br/>• HandleCors.php<br/>• EnsureUserIsAdmin.php<br/>• EnsureUserHasSubscription.php"]
+            end
+            
+            Models["📁 Models/<br/># Modèles Eloquent<br/>• User.php<br/>• Video.php<br/>• Exercise.php<br/>• Subscription.php<br/>• etc."]
+            
+            Services["📁 Services/<br/># Services métier<br/>• EdamamService.php"]
+            
+            Notifications["📁 Notifications/<br/># Notifications Laravel<br/>• AppNotification.php<br/>• EmailVerification.php"]
+            
+            Providers["📁 Providers/<br/># Service Providers<br/>• AppServiceProvider.php"]
+        end
+        
+        Routes["📁 routes/<br/>api.php<br/># Routes API"]
+        
+        subgraph Database["📁 database/"]
+            direction TB
+            Migrations["📁 migrations/<br/># Migrations<br/>(34 fichiers)"]
+            Seeders["📁 seeders/<br/># Seeders<br/>• DatabaseSeeder.php<br/>• VideoSeeder.php<br/>• etc."]
+            Factories["📁 factories/<br/># Factories<br/>• UserFactory.php"]
+        end
+        
+        Config["📁 config/<br/># Configuration<br/>• app.php<br/>• database.php<br/>• cors.php<br/>• etc."]
+    end
+    
+    style Root fill:#f0f0f0,stroke:#333,stroke-width:3px
+    style App fill:#e6f7ff,stroke:#1890ff,stroke-width:2px
+    style Http fill:#f6ffed,stroke:#52c41a,stroke-width:2px
+    style Controllers fill:#fff1b8,stroke:#faad14,stroke-width:2px
+    style ApiControllers fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style Middleware fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Models fill:#fff1b8,stroke:#faad14,stroke-width:2px
+    style Services fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Notifications fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Providers fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Routes fill:#fff1b8,stroke:#faad14,stroke-width:2px
+    style Database fill:#fffbe6,stroke:#faad14,stroke-width:2px
+    style Migrations fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style Seeders fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style Factories fill:#ffe7ba,stroke:#faad14,stroke-width:2px
+    style Config fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+

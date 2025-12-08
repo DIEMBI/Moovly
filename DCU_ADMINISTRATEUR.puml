@@ -1,0 +1,311 @@
+@startuml Diagramme de Cas d'Utilisation - Administrateur Moovly
+
+title Diagramme de Cas d'Utilisation - Administrateur Moovly
+
+' ============================================
+' ACTEUR
+' ============================================
+
+actor "Administrateur" as Admin
+
+' ============================================
+' PACKAGE 1 : AUTHENTIFICATION ET PROFIL
+' ============================================
+
+package "Authentification et Profil" {
+    usecase "Se connecter" as UC_Login
+    usecase "Se déconnecter" as UC_Logout
+    usecase "Consulter son profil" as UC_ViewProfile
+    usecase "Modifier son profil" as UC_EditProfile
+}
+
+' ============================================
+' PACKAGE 2 : GESTION DES UTILISATEURS
+' ============================================
+
+package "Gestion des Utilisateurs" {
+    usecase "Gérer les utilisateurs" as UC_ManageUsers
+    usecase "Créer un utilisateur" as UC_CreateUser
+    usecase "Modifier un utilisateur" as UC_EditUser
+    usecase "Supprimer un utilisateur" as UC_DeleteUser
+    usecase "Consulter la liste des utilisateurs" as UC_ListUsers
+    usecase "Consulter les détails d'un utilisateur" as UC_ViewUserDetails
+    usecase "Activer/Désactiver un compte utilisateur" as UC_ToggleUserAccount
+}
+
+' Relations de généralisation - Utilisateurs
+UC_ManageUsers <|-- UC_CreateUser
+UC_ManageUsers <|-- UC_EditUser
+UC_ManageUsers <|-- UC_DeleteUser
+
+' ============================================
+' PACKAGE 3 : GESTION DES VIDÉOS
+' ============================================
+
+package "Gestion des Vidéos" {
+    usecase "Gérer les vidéos" as UC_ManageVideos
+    usecase "Créer une vidéo" as UC_CreateVideo
+    usecase "Modifier une vidéo" as UC_EditVideo
+    usecase "Supprimer une vidéo" as UC_DeleteVideo
+    usecase "Consulter la liste des vidéos" as UC_ListVideos
+    usecase "Consulter les détails d'une vidéo" as UC_ViewVideoDetails
+    usecase "Publier/Dépublier une vidéo" as UC_ToggleVideoPublish
+}
+
+' Relations de généralisation - Vidéos
+UC_ManageVideos <|-- UC_CreateVideo
+UC_ManageVideos <|-- UC_EditVideo
+UC_ManageVideos <|-- UC_DeleteVideo
+
+' ============================================
+' PACKAGE 4 : GESTION DES EXERCICES
+' ============================================
+
+package "Gestion des Exercices" {
+    usecase "Gérer les exercices" as UC_ManageExercises
+    usecase "Créer un exercice" as UC_CreateExercise
+    usecase "Modifier un exercice" as UC_EditExercise
+    usecase "Supprimer un exercice" as UC_DeleteExercise
+    usecase "Consulter la liste des exercices" as UC_ListExercises
+    usecase "Consulter les détails d'un exercice" as UC_ViewExerciseDetails
+}
+
+' Relations de généralisation - Exercices
+UC_ManageExercises <|-- UC_CreateExercise
+UC_ManageExercises <|-- UC_EditExercise
+UC_ManageExercises <|-- UC_DeleteExercise
+
+' ============================================
+' PACKAGE 5 : GESTION DES ABONNEMENTS
+' ============================================
+
+package "Gestion des Abonnements" {
+    usecase "Gérer les abonnements" as UC_ManageSubscriptions
+    usecase "Créer un abonnement" as UC_CreateSubscription
+    usecase "Modifier un abonnement" as UC_EditSubscription
+    usecase "Supprimer un abonnement" as UC_DeleteSubscription
+    usecase "Consulter la liste des abonnements" as UC_ListSubscriptions
+    usecase "Consulter les détails d'un abonnement" as UC_ViewSubscriptionDetails
+    usecase "Gérer les prix des abonnements" as UC_ManageSubscriptionPrices
+}
+
+' Relations de généralisation - Abonnements
+UC_ManageSubscriptions <|-- UC_CreateSubscription
+UC_ManageSubscriptions <|-- UC_EditSubscription
+UC_ManageSubscriptions <|-- UC_DeleteSubscription
+
+' ============================================
+' PACKAGE 6 : GESTION DES NOTIFICATIONS GLOBALES
+' ============================================
+
+package "Gestion des Notifications Globales" {
+    usecase "Gérer les notifications globales" as UC_ManageGlobalNotifications
+    usecase "Créer une notification globale" as UC_CreateNotification
+    usecase "Modifier une notification globale" as UC_EditNotification
+    usecase "Supprimer une notification globale" as UC_DeleteNotification
+    usecase "Consulter la liste des notifications" as UC_ListNotifications
+    usecase "Envoyer une notification à tous les utilisateurs" as UC_SendNotificationToAll
+    usecase "Envoyer une notification à un groupe d'utilisateurs" as UC_SendNotificationToGroup
+}
+
+' Relations de généralisation - Notifications
+UC_ManageGlobalNotifications <|-- UC_CreateNotification
+UC_ManageGlobalNotifications <|-- UC_EditNotification
+UC_ManageGlobalNotifications <|-- UC_DeleteNotification
+
+' ============================================
+' PACKAGE 7 : GESTION DES AVIS
+' ============================================
+
+package "Gestion des Avis" {
+    usecase "Gérer les avis" as UC_ManageFeedbacks
+    usecase "Consulter tous les avis" as UC_ViewAllFeedbacks
+    usecase "Supprimer un avis" as UC_DeleteFeedback
+    usecase "Consulter les statistiques des avis" as UC_ViewFeedbackStats
+    usecase "Modérer un avis" as UC_ModerateFeedback
+}
+
+' Relations de généralisation - Avis
+UC_ManageFeedbacks <|-- UC_ViewAllFeedbacks
+UC_ManageFeedbacks <|-- UC_DeleteFeedback
+
+' ============================================
+' PACKAGE 8 : STATISTIQUES ADMINISTRATEUR
+' ============================================
+
+package "Statistiques Administrateur" {
+    usecase "Consulter les statistiques admin" as UC_ViewAdminStats
+    usecase "Consulter les statistiques des utilisateurs" as UC_ViewUserStats
+    usecase "Consulter les statistiques des vidéos" as UC_ViewVideoStats
+    usecase "Consulter les statistiques des exercices" as UC_ViewExerciseStats
+    usecase "Consulter les statistiques des abonnements" as UC_ViewSubscriptionStats
+    usecase "Générer un rapport" as UC_GenerateReport
+    
+    ' Cas d'utilisation inclus
+    usecase "Calculer statistiques" as UC_CalculateStats
+}
+
+' Relations d'inclusion - Statistiques
+UC_ViewAdminStats ..> UC_CalculateStats : <<include>>
+UC_ViewUserStats ..> UC_CalculateStats : <<include>>
+UC_ViewVideoStats ..> UC_CalculateStats : <<include>>
+UC_ViewExerciseStats ..> UC_CalculateStats : <<include>>
+UC_ViewSubscriptionStats ..> UC_CalculateStats : <<include>>
+
+' ============================================
+' ASSOCIATIONS ACTEUR - CAS D'UTILISATION
+' ============================================
+
+' Authentification et Profil
+Admin --> UC_Login
+Admin --> UC_Logout
+Admin --> UC_ViewProfile
+Admin --> UC_EditProfile
+
+' Gestion des Utilisateurs
+Admin --> UC_ManageUsers
+Admin --> UC_CreateUser
+Admin --> UC_EditUser
+Admin --> UC_DeleteUser
+Admin --> UC_ListUsers
+Admin --> UC_ViewUserDetails
+Admin --> UC_ToggleUserAccount
+
+' Gestion des Vidéos
+Admin --> UC_ManageVideos
+Admin --> UC_CreateVideo
+Admin --> UC_EditVideo
+Admin --> UC_DeleteVideo
+Admin --> UC_ListVideos
+Admin --> UC_ViewVideoDetails
+Admin --> UC_ToggleVideoPublish
+
+' Gestion des Exercices
+Admin --> UC_ManageExercises
+Admin --> UC_CreateExercise
+Admin --> UC_EditExercise
+Admin --> UC_DeleteExercise
+Admin --> UC_ListExercises
+Admin --> UC_ViewExerciseDetails
+
+' Gestion des Abonnements
+Admin --> UC_ManageSubscriptions
+Admin --> UC_CreateSubscription
+Admin --> UC_EditSubscription
+Admin --> UC_DeleteSubscription
+Admin --> UC_ListSubscriptions
+Admin --> UC_ViewSubscriptionDetails
+Admin --> UC_ManageSubscriptionPrices
+
+' Gestion des Notifications Globales
+Admin --> UC_ManageGlobalNotifications
+Admin --> UC_CreateNotification
+Admin --> UC_EditNotification
+Admin --> UC_DeleteNotification
+Admin --> UC_ListNotifications
+Admin --> UC_SendNotificationToAll
+Admin --> UC_SendNotificationToGroup
+
+' Gestion des Avis
+Admin --> UC_ManageFeedbacks
+Admin --> UC_ViewAllFeedbacks
+Admin --> UC_DeleteFeedback
+Admin --> UC_ViewFeedbackStats
+Admin --> UC_ModerateFeedback
+
+' Statistiques Administrateur
+Admin --> UC_ViewAdminStats
+Admin --> UC_ViewUserStats
+Admin --> UC_ViewVideoStats
+Admin --> UC_ViewExerciseStats
+Admin --> UC_ViewSubscriptionStats
+Admin --> UC_GenerateReport
+
+' ============================================
+' NOTES EXPLICATIVES
+' ============================================
+
+note right of UC_ManageUsers
+  Cas d'utilisation général qui
+  regroupe la création, modification
+  et suppression d'utilisateurs
+end note
+
+note right of UC_ManageVideos
+  Cas d'utilisation général qui
+  regroupe la création, modification
+  et suppression de vidéos
+end note
+
+note right of UC_ManageExercises
+  Cas d'utilisation général qui
+  regroupe la création, modification
+  et suppression d'exercices
+end note
+
+note right of UC_ManageSubscriptions
+  Cas d'utilisation général qui
+  regroupe la création, modification
+  et suppression d'abonnements
+end note
+
+note right of UC_ManageGlobalNotifications
+  Cas d'utilisation général qui
+  regroupe la création, modification
+  et suppression de notifications
+  globales pour tous les utilisateurs
+end note
+
+note right of UC_ManageFeedbacks
+  Cas d'utilisation général qui
+  regroupe la consultation et la
+  suppression des avis utilisateurs
+end note
+
+note bottom of UC_CalculateStats
+  Cas d'utilisation inclus qui
+  calcule les statistiques à partir
+  des données de la base de données
+end note
+
+note right of UC_Login
+  Les administrateurs sont créés
+  directement par un autre admin
+  ou via un processus spécial.
+  Pas d'inscription standard ni
+  de vérification d'email requise.
+end note
+
+legend right
+  **Acteur :**
+  - Administrateur
+  
+  **Note importante :**
+  Les administrateurs ne s'inscrivent
+  pas comme les utilisateurs normaux.
+  Ils sont créés directement par un
+  autre admin ou via un processus
+  spécial (seeder, etc.).
+  Pas de vérification d'email requise.
+  
+  **Fonctionnalités principales :**
+  - Gestion complète des utilisateurs
+  - Gestion du contenu (vidéos, exercices)
+  - Gestion des abonnements
+  - Gestion des notifications globales
+  - Modération des avis
+  - Consultation des statistiques
+  
+  **Relations :**
+  |<b>--></b>| Association (administrateur peut exécuter) |
+  |<b>..></b>| Include (toujours exécuté) |
+  |<b><\|--</b>| Généralisation (héritage de cas d'utilisation) |
+  
+  **Généralisation :**
+  Les cas d'utilisation "Gérer les X" sont
+  des cas généraux qui généralisent les
+  opérations CRUD spécifiques (Créer, Modifier, Supprimer)
+endlegend
+
+@enduml
+

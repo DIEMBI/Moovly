@@ -1,0 +1,424 @@
+@startuml Diagramme de Cas d'Utilisation - Moovly
+
+title Diagramme de Cas d'Utilisation - Application Moovly
+
+' ============================================
+' ACTEURS
+' ============================================
+
+actor "Utilisateur" as User
+actor "Utilisateur Gratuit" as FreeUser
+actor "Utilisateur Basic" as BasicUser
+actor "Utilisateur Premium" as PremiumUser
+actor "Administrateur" as Admin
+actor "Système" as System
+
+' Relations de généralisation entre acteurs
+User <|-- FreeUser
+User <|-- BasicUser
+User <|-- PremiumUser
+User <|-- Admin
+
+' ============================================
+' PACKAGE 1 : AUTHENTIFICATION ET PROFIL
+' ============================================
+
+package "Authentification et Profil" #E3F2FD {
+    usecase "S'inscrire" as UC_Register
+    usecase "Se connecter" as UC_Login
+    usecase "Se déconnecter" as UC_Logout
+    usecase "Vérifier son email" as UC_VerifyEmail
+    usecase "Consulter son profil" as UC_ViewProfile
+    usecase "Modifier son profil" as UC_EditProfile
+    usecase "Consulter les statistiques" as UC_ViewStats
+    
+    ' Cas d'utilisation inclus
+    usecase "Envoyer code de vérification" as UC_SendVerificationCode
+    usecase "Recevoir code de vérification" as UC_ReceiveVerificationCode
+    usecase "Calculer progression" as UC_CalculateProgress
+}
+
+' Relations d'inclusion - Authentification
+UC_Register ..> UC_SendVerificationCode : <<include>>
+UC_VerifyEmail ..> UC_ReceiveVerificationCode : <<include>>
+UC_ViewStats ..> UC_CalculateProgress : <<include>>
+
+' ============================================
+' PACKAGE 2 : GESTION DES VIDÉOS
+' ============================================
+
+package "Gestion des Vidéos" #FFF9C4 {
+    usecase "Consulter les vidéos" as UC_ListVideos
+    usecase "Consulter une vidéo" as UC_ViewVideo
+    usecase "Ajouter aux favoris" as UC_AddFavorite
+    usecase "Retirer des favoris" as UC_RemoveFavorite
+    usecase "Noter une vidéo" as UC_RateVideo
+    usecase "Consulter les avis" as UC_ViewRatings
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier limite d'abonnement" as UC_CheckVideoLimit
+}
+
+' Relations d'inclusion - Vidéos
+UC_ViewVideo ..> UC_CheckVideoLimit : <<include>>
+
+' Relations d'extension - Vidéos
+UC_ViewRatings ..> UC_RateVideo : <<extend>>
+
+' ============================================
+' PACKAGE 3 : GESTION DES EXERCICES
+' ============================================
+
+package "Gestion des Exercices" #C8E6C9 {
+    usecase "Consulter les exercices" as UC_ListExercises
+    usecase "Consulter un exercice" as UC_ViewExercise
+    usecase "Compléter un exercice" as UC_CompleteExercise
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier niveau utilisateur" as UC_CheckUserLevel
+    usecase "Attribuer points" as UC_AwardPoints
+    usecase "Mettre à jour progression" as UC_UpdateProgress
+}
+
+' Relations d'inclusion - Exercices
+UC_CompleteExercise ..> UC_CheckUserLevel : <<include>>
+UC_CompleteExercise ..> UC_AwardPoints : <<include>>
+UC_CompleteExercise ..> UC_UpdateProgress : <<include>>
+
+' Relations d'extension - Exercices
+System ..> UC_CompleteExercise : <<extend>>\n"Recevoir notification\nde progression"
+
+' ============================================
+' PACKAGE 4 : GESTION DES ABONNEMENTS
+' ============================================
+
+package "Gestion des Abonnements" #F8BBD0 {
+    usecase "Consulter les abonnements" as UC_ListSubscriptions
+    usecase "Souscrire à un abonnement" as UC_Subscribe
+    usecase "Consulter son abonnement actuel" as UC_ViewCurrentSubscription
+    usecase "Renouveler un abonnement" as UC_RenewSubscription
+    usecase "Annuler un abonnement" as UC_CancelSubscription
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier paiement" as UC_VerifyPayment
+    
+    ' Cas d'utilisation étendus
+    usecase "Recevoir notification d'abonnement" as UC_ReceiveSubscriptionNotification
+}
+
+' Relations d'inclusion - Abonnements
+UC_Subscribe ..> UC_VerifyPayment : <<include>>
+
+' Relations d'extension - Abonnements
+UC_ReceiveSubscriptionNotification ..> UC_Subscribe : <<extend>>
+
+' ============================================
+' PACKAGE 5 : COACHING PERSONNALISÉ (Premium)
+' ============================================
+
+package "Coaching Personnalisé" #FFE0B2 {
+    usecase "Consulter les sessions de coaching" as UC_ListCoachingSessions
+    usecase "Créer une session de coaching" as UC_CreateCoachingSession
+    usecase "Modifier une session de coaching" as UC_EditCoachingSession
+    usecase "Supprimer une session de coaching" as UC_DeleteCoachingSession
+    usecase "Compléter une session" as UC_CompleteCoachingSession
+    usecase "Consulter les objectifs de coaching" as UC_ListCoachingGoals
+    usecase "Créer un objectif de coaching" as UC_CreateCoachingGoal
+    usecase "Consulter le plan d'entraînement" as UC_ViewWorkoutPlan
+    
+    ' Cas d'utilisation inclus
+    usecase "Vérifier abonnement Premium" as UC_CheckPremiumSubscription
+}
+
+' Relations d'inclusion - Coaching
+UC_CompleteCoachingSession ..> UC_CheckPremiumSubscription : <<include>>
+UC_CreateCoachingSession ..> UC_CheckPremiumSubscription : <<include>>
+UC_CreateCoachingGoal ..> UC_CheckPremiumSubscription : <<include>>
+UC_ViewWorkoutPlan ..> UC_CheckPremiumSubscription : <<include>>
+
+' ============================================
+' PACKAGE 6 : NUTRITION AVANCÉE (Premium)
+' ============================================
+
+package "Nutrition Avancée" #E1BEE7 {
+    usecase "Consulter les plans nutritionnels" as UC_ListNutritionPlans
+    usecase "Analyser un repas" as UC_AnalyzeMeal
+    usecase "Consulter l'historique des analyses" as UC_ViewMealHistory
+    usecase "Générer un plan nutritionnel hebdomadaire" as UC_GenerateNutritionPlan
+    
+    ' Cas d'utilisation inclus
+    usecase "Appeler API Edamam" as UC_CallEdamamAPI
+}
+
+' Relations d'inclusion - Nutrition
+UC_AnalyzeMeal ..> UC_CheckPremiumSubscription : <<include>>
+UC_AnalyzeMeal ..> UC_CallEdamamAPI : <<include>>
+UC_GenerateNutritionPlan ..> UC_CheckPremiumSubscription : <<include>>
+
+' ============================================
+' PACKAGE 7 : NOTIFICATIONS
+' ============================================
+
+package "Notifications" #B2DFDB {
+    usecase "Consulter les notifications" as UC_ListNotifications
+    usecase "Marquer une notification comme lue" as UC_MarkNotificationRead
+    usecase "Marquer toutes les notifications comme lues" as UC_MarkAllNotificationsRead
+    usecase "Configurer les préférences de notifications" as UC_ConfigureNotificationPreferences
+}
+
+' ============================================
+' PACKAGE 8 : AVIS ET FEEDBACKS
+' ============================================
+
+package "Avis et Feedbacks" #FFCCBC {
+    usecase "Consulter les avis" as UC_ViewFeedbacks
+    usecase "Publier un avis" as UC_PublishFeedback
+    usecase "Supprimer son avis" as UC_DeleteFeedback
+}
+
+' ============================================
+' PACKAGE 9 : ADMINISTRATION
+' ============================================
+
+package "Administration" #CFD8DC {
+    usecase "Gérer les utilisateurs" as UC_ManageUsers
+    usecase "Créer un utilisateur" as UC_CreateUser
+    usecase "Modifier un utilisateur" as UC_EditUser
+    usecase "Supprimer un utilisateur" as UC_DeleteUser
+    usecase "Gérer les vidéos" as UC_ManageVideos
+    usecase "Créer une vidéo" as UC_CreateVideo
+    usecase "Modifier une vidéo" as UC_EditVideo
+    usecase "Supprimer une vidéo" as UC_DeleteVideo
+    usecase "Gérer les exercices" as UC_ManageExercises
+    usecase "Créer un exercice" as UC_CreateExercise
+    usecase "Modifier un exercice" as UC_EditExercise
+    usecase "Supprimer un exercice" as UC_DeleteExercise
+    usecase "Gérer les abonnements" as UC_ManageSubscriptions
+    usecase "Créer un abonnement" as UC_CreateSubscription
+    usecase "Modifier un abonnement" as UC_EditSubscription
+    usecase "Supprimer un abonnement" as UC_DeleteSubscription
+    usecase "Gérer les notifications globales" as UC_ManageGlobalNotifications
+    usecase "Créer une notification globale" as UC_CreateGlobalNotification
+    usecase "Modifier une notification globale" as UC_EditGlobalNotification
+    usecase "Supprimer une notification globale" as UC_DeleteGlobalNotification
+    usecase "Consulter les statistiques admin" as UC_ViewAdminStats
+    usecase "Gérer les avis" as UC_ManageFeedbacks
+    usecase "Consulter tous les avis" as UC_ViewAllFeedbacks
+    usecase "Supprimer un avis" as UC_DeleteFeedbackAdmin
+}
+
+' Relations de généralisation - Administration
+UC_ManageUsers <|-- UC_CreateUser
+UC_ManageUsers <|-- UC_EditUser
+UC_ManageUsers <|-- UC_DeleteUser
+UC_ManageVideos <|-- UC_CreateVideo
+UC_ManageVideos <|-- UC_EditVideo
+UC_ManageVideos <|-- UC_DeleteVideo
+UC_ManageExercises <|-- UC_CreateExercise
+UC_ManageExercises <|-- UC_EditExercise
+UC_ManageExercises <|-- UC_DeleteExercise
+UC_ManageSubscriptions <|-- UC_CreateSubscription
+UC_ManageSubscriptions <|-- UC_EditSubscription
+UC_ManageSubscriptions <|-- UC_DeleteSubscription
+UC_ManageGlobalNotifications <|-- UC_CreateGlobalNotification
+UC_ManageGlobalNotifications <|-- UC_EditGlobalNotification
+UC_ManageGlobalNotifications <|-- UC_DeleteGlobalNotification
+UC_ManageFeedbacks <|-- UC_ViewAllFeedbacks
+UC_ManageFeedbacks <|-- UC_DeleteFeedbackAdmin
+
+' ============================================
+' ASSOCIATIONS ACTEUR - CAS D'UTILISATION
+' ============================================
+
+' Authentification et Profil (Tous les utilisateurs)
+User --> UC_Register
+User --> UC_Login
+User --> UC_Logout
+User --> UC_VerifyEmail
+User --> UC_ViewProfile
+User --> UC_EditProfile
+User --> UC_ViewStats
+
+' Gestion des Vidéos (Tous les utilisateurs)
+User --> UC_ListVideos
+User --> UC_ViewVideo
+User --> UC_AddFavorite
+User --> UC_RemoveFavorite
+User --> UC_RateVideo
+User --> UC_ViewRatings
+
+' Gestion des Exercices (Tous les utilisateurs)
+User --> UC_ListExercises
+User --> UC_ViewExercise
+User --> UC_CompleteExercise
+
+' Gestion des Abonnements (Tous les utilisateurs)
+User --> UC_ListSubscriptions
+User --> UC_Subscribe
+User --> UC_ViewCurrentSubscription
+User --> UC_RenewSubscription
+User --> UC_CancelSubscription
+
+' Coaching Personnalisé (Premium uniquement)
+PremiumUser --> UC_ListCoachingSessions
+PremiumUser --> UC_CreateCoachingSession
+PremiumUser --> UC_EditCoachingSession
+PremiumUser --> UC_DeleteCoachingSession
+PremiumUser --> UC_CompleteCoachingSession
+PremiumUser --> UC_ListCoachingGoals
+PremiumUser --> UC_CreateCoachingGoal
+PremiumUser --> UC_ViewWorkoutPlan
+
+' Nutrition Avancée (Premium uniquement)
+PremiumUser --> UC_ListNutritionPlans
+PremiumUser --> UC_AnalyzeMeal
+PremiumUser --> UC_ViewMealHistory
+PremiumUser --> UC_GenerateNutritionPlan
+
+' Notifications (Tous les utilisateurs)
+User --> UC_ListNotifications
+User --> UC_MarkNotificationRead
+User --> UC_MarkAllNotificationsRead
+User --> UC_ConfigureNotificationPreferences
+
+' Avis et Feedbacks (Tous les utilisateurs)
+User --> UC_ViewFeedbacks
+User --> UC_PublishFeedback
+User --> UC_DeleteFeedback
+
+' Administration (Admin uniquement)
+Admin --> UC_ManageUsers
+Admin --> UC_CreateUser
+Admin --> UC_EditUser
+Admin --> UC_DeleteUser
+Admin --> UC_ManageVideos
+Admin --> UC_CreateVideo
+Admin --> UC_EditVideo
+Admin --> UC_DeleteVideo
+Admin --> UC_ManageExercises
+Admin --> UC_CreateExercise
+Admin --> UC_EditExercise
+Admin --> UC_DeleteExercise
+Admin --> UC_ManageSubscriptions
+Admin --> UC_CreateSubscription
+Admin --> UC_EditSubscription
+Admin --> UC_DeleteSubscription
+Admin --> UC_ManageGlobalNotifications
+Admin --> UC_CreateGlobalNotification
+Admin --> UC_EditGlobalNotification
+Admin --> UC_DeleteGlobalNotification
+Admin --> UC_ViewAdminStats
+Admin --> UC_ManageFeedbacks
+Admin --> UC_ViewAllFeedbacks
+Admin --> UC_DeleteFeedbackAdmin
+
+' Système (Notifications automatiques)
+System --> UC_ReceiveSubscriptionNotification
+System --> UC_ReceiveVerificationCode
+
+' ============================================
+' NOTES EXPLICATIVES
+' ============================================
+
+note right of UC_CheckVideoLimit
+  Pour les utilisateurs gratuits :
+  Limite de 3 vidéos par jour.
+  Les utilisateurs Basic et Premium
+  ont un accès illimité.
+end note
+
+note right of UC_CheckUserLevel
+  Vérifie que le niveau de l'utilisateur
+  est suffisant pour compléter l'exercice.
+  Les utilisateurs gratuits peuvent seulement
+  compléter les exercices de niveau débutant.
+end note
+
+note right of UC_CheckPremiumSubscription
+  Vérifie que l'utilisateur a un abonnement
+  Premium actif. Les fonctionnalités de
+  coaching et nutrition avancée sont
+  réservées aux utilisateurs Premium.
+end note
+
+note right of UC_CompleteExercise
+  Lors de la complétion d'un exercice :
+  1. Vérification du niveau
+  2. Attribution des points
+  3. Mise à jour de la progression
+  4. Notification optionnelle de progression
+end note
+
+note right of UC_AnalyzeMeal
+  Analyse nutritionnelle via l'API Edamam.
+  L'utilisateur peut photographier ou décrire
+  un repas, et l'API retourne les informations
+  nutritionnelles complètes.
+end note
+
+note bottom of FreeUser
+  Utilisateur Gratuit :
+  - Accès limité aux vidéos (3/jour)
+  - Exercices niveau débutant uniquement
+  - Pas d'accès au coaching
+  - Pas d'accès à la nutrition avancée
+end note
+
+note bottom of BasicUser
+  Utilisateur Basic :
+  - Accès illimité aux vidéos de base
+  - Tous les exercices
+  - Pas d'accès au coaching
+  - Pas d'accès à la nutrition avancée
+end note
+
+note bottom of PremiumUser
+  Utilisateur Premium :
+  - Accès illimité à toutes les vidéos
+  - Tous les exercices
+  - Coaching personnalisé
+  - Nutrition avancée avec API Edamam
+end note
+
+legend right
+  **Acteurs :**
+  - Utilisateur : Acteur principal (généralise Gratuit, Basic, Premium)
+  - Utilisateur Gratuit : Accès limité
+  - Utilisateur Basic : Accès étendu
+  - Utilisateur Premium : Accès complet
+  - Administrateur : Gestion complète
+  - Système : Notifications automatiques
+  
+  **Types de relations :**
+  |<b>--></b>| Association (acteur peut exécuter) |
+  |<b>..></b>| Include (toujours exécuté) |
+  |<b>..></b>| Extend (exécuté conditionnellement) |
+  |<b><\|--</b>| Généralisation (héritage) |
+  
+  **Packages :**
+  - Authentification et Profil : Gestion du compte
+  - Gestion des Vidéos : Contenu vidéo
+  - Gestion des Exercices : Catalogue d'exercices
+  - Gestion des Abonnements : Plans d'abonnement
+  - Coaching Personnalisé : Premium uniquement
+  - Nutrition Avancée : Premium uniquement
+  - Notifications : Communication
+  - Avis et Feedbacks : Retours utilisateurs
+  - Administration : Gestion admin
+  
+  **Relations Include (<<include>>) :**
+  - Toujours exécuté avant le cas principal
+  - Exemple : "Vérifier limite d'abonnement" est
+    toujours exécuté avant "Consulter une vidéo"
+  
+  **Relations Extend (<<extend>>) :**
+  - Exécuté conditionnellement
+  - Exemple : "Recevoir notification d'abonnement"
+    peut être exécuté après "Souscrire à un abonnement"
+  
+  **Généralisation :**
+  - Les acteurs Premium, Basic, Gratuit généralisent Utilisateur
+  - Les cas "Gérer les X" généralisent les opérations CRUD
+endlegend
+
+@enduml

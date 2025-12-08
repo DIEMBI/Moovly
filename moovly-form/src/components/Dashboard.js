@@ -15,6 +15,7 @@ import {
   CloseCircleOutlined,
   RocketOutlined,
   FireOutlined,
+  TrophyOutlined,
 } from "@ant-design/icons";
 import { Layout, Menu, theme, Badge, Avatar, List, Dropdown, message, Button } from "antd";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
@@ -41,12 +42,14 @@ import UserSubscription from "./UserSubscription";
 import AddSubscription from "./AddSubscription";
 import Notification from "./Notification";
 import AdminNotificationManagement from "./AdminNotificationManagement";
+import AdminFeedbackManagement from "./AdminFeedbackManagement";
 import HelpAndSupport from "./HelpAndSupport";
 import Guide from "./Guide";
 import Videos from "./Videos";
 import Privacy from "./Privacy";
 import Terms from "./Terms";
 import Nutrition from "./Nutrition";
+import Coaching from "./Coaching";
 
 const { Header, Sider, Content } = Layout;
 
@@ -95,13 +98,18 @@ const getMenuItems = (userIsAdmin, hasSubscription = false, hasPremium = false) 
     },
     // Nutrition avancée - seulement pour Premium (pas pour admins)
     ...(hasPremium && !userIsAdmin ? [{ key: "8", icon: <FireOutlined />, label: "Nutrition avancée" }] : []),
-    {
+    // Coaching personnalisé - seulement pour Premium (pas pour admins)
+    ...(hasPremium && !userIsAdmin ? [{ key: "9", icon: <TrophyOutlined />, label: "Coaching personnalisé" }] : []),
+      {
       key: "6",
       icon: <NotificationOutlined />,
       label: "Notifications",
       children: [
         { key: "6-1", label: "Mes notifications" },
-        ...(userIsAdmin ? [{ key: "6-2", label: "Gestion des notifications" }] : []),
+        ...(userIsAdmin ? [
+          { key: "6-2", label: "Gestion des notifications" },
+          { key: "6-3", label: "Gestion des avis" },
+        ] : []),
       ],
     },
     { key: "7", icon: <QuestionCircleOutlined />, label: "Aide et support" },
@@ -363,10 +371,26 @@ const Dashboard = () => {
           );
         }
         return <Nutrition />;
+      case "9":
+        // Vérifier l'accès au coaching personnalisé
+        if (!userIsAdmin && !hasPremium) {
+          return (
+            <div style={{ padding: 20, textAlign: 'center' }}>
+              <h2>Accès Premium requis</h2>
+              <p>Le coaching personnalisé est réservé aux abonnés Premium. Veuillez mettre à niveau votre abonnement pour accéder à cette fonctionnalité.</p>
+              <Button type="primary" onClick={() => setSelectedKey("5-1")}>
+                Voir les abonnements
+              </Button>
+            </div>
+          );
+        }
+        return <Coaching />;
       case "6-1":
         return <Notification />;
       case "6-2":
         return userIsAdmin ? <AdminNotificationManagement /> : null;
+      case "6-3":
+        return userIsAdmin ? <AdminFeedbackManagement /> : null;
       case "7":
         return <HelpAndSupport setSelectedKey={setSelectedKey} />;
       case "7-1":

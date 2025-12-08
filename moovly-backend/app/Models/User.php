@@ -102,9 +102,24 @@ class User extends Authenticatable
         return $this->hasMany(VideoRating::class);
     }
 
+    public function appFeedbacks()
+    {
+        return $this->hasMany(AppFeedback::class);
+    }
+
     public function coachingSessions()
     {
         return $this->hasMany(CoachingSession::class);
+    }
+
+    public function coachingGoals()
+    {
+        return $this->hasMany(CoachingGoal::class);
+    }
+
+    public function workoutPlans()
+    {
+        return $this->hasMany(WorkoutPlan::class);
     }
 
     public function nutritionPlans()

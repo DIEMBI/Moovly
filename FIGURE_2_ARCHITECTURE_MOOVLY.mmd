@@ -1,0 +1,48 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#1890ff', 'primaryTextColor':'#fff', 'primaryBorderColor':'#1890ff', 'lineColor':'#1890ff', 'secondaryColor':'#52c41a', 'tertiaryColor':'#faad14'}}}%%
+
+graph TB
+    subgraph Frontend["🖥️ FRONTEND (React 19 - PWA)"]
+        direction TB
+        Components["📦 Composants React<br/>+ Ant Design"]
+        ContextAPI["🔄 Context API<br/>(État global)"]
+        Router["🧭 React Router DOM"]
+        ServiceWorker["⚙️ Service Worker<br/>(PWA)"]
+        
+        Components --- ContextAPI
+        Components --- Router
+        Components --- ServiceWorker
+    end
+    
+    subgraph Backend["⚙️ BACKEND (Laravel 12 - API REST)"]
+        direction TB
+        Controllers["🎮 Controllers<br/>(API)"]
+        Services["🔧 Services<br/>(Métier)"]
+        Models["📊 Models<br/>(Eloquent ORM)"]
+        Sanctum["🔐 Laravel Sanctum<br/>(Authentification)"]
+        
+        Controllers --- Services
+        Controllers --- Sanctum
+        Services --- Models
+    end
+    
+    subgraph Database["💾 BASE DE DONNÉES (MySQL)"]
+        direction TB
+        Tables["📋 Tables:<br/>• Users<br/>• Subscriptions<br/>• Exercises<br/>• Videos<br/>• Notifications<br/>• Nutrition<br/>• Coaching"]
+    end
+    
+    Frontend -->|"HTTP/JSON<br/>(Laravel Sanctum Token)"| Backend
+    Backend -->|"Eloquent ORM"| Database
+    
+    style Frontend fill:#e6f7ff,stroke:#1890ff,stroke-width:3px
+    style Backend fill:#f6ffed,stroke:#52c41a,stroke-width:3px
+    style Database fill:#fffbe6,stroke:#faad14,stroke-width:3px
+    style Components fill:#bae7ff,stroke:#1890ff,stroke-width:2px
+    style ContextAPI fill:#bae7ff,stroke:#1890ff,stroke-width:2px
+    style Router fill:#bae7ff,stroke:#1890ff,stroke-width:2px
+    style ServiceWorker fill:#bae7ff,stroke:#1890ff,stroke-width:2px
+    style Controllers fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Services fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Models fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Sanctum fill:#d9f7be,stroke:#52c41a,stroke-width:2px
+    style Tables fill:#fff1b8,stroke:#faad14,stroke-width:2px
+

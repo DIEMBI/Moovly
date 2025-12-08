@@ -22,6 +22,7 @@ import {
   Select,
   Switch,
   message,
+  Popconfirm,
 } from "antd";
 import { useVideos } from "../context/VideoContext";
 
@@ -58,29 +59,33 @@ const VideoManagement = () => {
     }
   };
 
-  const handleDelete = (videoId) => {
-    Modal.confirm({
-      title: "Confirmer la suppression",
-      content: "Voulez-vous supprimer cette vidéo ? Cette action est irréversible.",
-      okText: "Oui, supprimer",
-      cancelText: "Annuler",
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          console.log('🗑️ Tentative de suppression de la vidéo ID:', videoId);
-          await deleteVideo(videoId);
-          console.log('✅ Suppression réussie');
-        } catch (error) {
-          console.error('❌ Erreur dans handleDelete:', error);
-          // L'erreur est déjà gérée dans deleteVideo, mais on peut ajouter un log supplémentaire
-          if (error.response?.status === 403) {
-            message.error('Vous n\'avez pas les droits pour supprimer cette vidéo');
-          } else if (error.response?.status === 401) {
-            message.error('Vous devez être connecté pour supprimer une vidéo');
-          }
-        }
-      },
-    });
+  const handleDelete = async (videoId) => {
+    try {
+      console.log('🗑️ Tentative de suppression de la vidéo ID:', videoId);
+      
+      if (!videoId) {
+        message.error('ID de vidéo invalide');
+        return;
+      }
+      
+      await deleteVideo(videoId);
+      console.log('✅ Suppression réussie');
+      // La fonction deleteVideo gère déjà le message de succès et le rechargement
+    } catch (error) {
+      console.error('❌ Erreur dans handleDelete:', error);
+      console.error('Détails de l\'erreur:', error.response?.data || error.message);
+      
+      // Gestion spécifique des erreurs
+      if (error.response?.status === 403) {
+        message.error('Vous n\'avez pas les droits pour supprimer cette vidéo. Seuls les administrateurs peuvent supprimer des vidéos.');
+      } else if (error.response?.status === 401) {
+        message.error('Vous devez être connecté pour supprimer une vidéo.');
+      } else if (error.response?.status === 404) {
+        message.error('Vidéo introuvable. Elle a peut-être déjà été supprimée.');
+      } else {
+        message.error(error.message || 'Erreur lors de la suppression de la vidéo. Veuillez réessayer.');
+      }
+    }
   };
 
   const handleView = (video) => {
@@ -166,14 +171,22 @@ const VideoManagement = () => {
           <Button icon={<EyeOutlined />} size="small" onClick={() => handleView(record)}>
             Voir
           </Button>
-          <Button
-            icon={<DeleteOutlined />}
-            danger
-            size="small"
-            onClick={() => handleDelete(record.id)}
+          <Popconfirm
+            title="Supprimer cette vidéo ?"
+            description="Cette action est irréversible. La vidéo sera définitivement supprimée."
+            onConfirm={() => handleDelete(record.id)}
+            okText="Oui, supprimer"
+            cancelText="Annuler"
+            okButtonProps={{ danger: true }}
           >
-            Supprimer
-          </Button>
+            <Button
+              icon={<DeleteOutlined />}
+              danger
+              size="small"
+            >
+              Supprimer
+            </Button>
+          </Popconfirm>
         </Space>
       ),
     },
@@ -256,9 +269,18 @@ const VideoManagement = () => {
           </Form.Item>
           <Form.Item label="Catégorie" name="category">
             <Select placeholder="Sélectionner une catégorie">
-              <Option value="HIIT & Transformation">HIIT</Option>
-              <Option value="Musculation & Force">Musculation</Option>
-              <Option value="Yoga & Bien-être">Yoga</Option>
+              <Option value="hiit">Cardio HIIT</Option>
+              <Option value="upper-body">Musculation - Haut du corps</Option>
+              <Option value="lower-body">Musculation - Bas du corps</Option>
+              <Option value="full-body">Musculation - Corps complet</Option>
+              <Option value="cardio">Cardio</Option>
+              <Option value="yoga">Yoga / Récupération</Option>
+              <Option value="pilates">Pilates</Option>
+              <Option value="stretching">Repos actif / Stretching</Option>
+              {/* Catégories anciennes pour compatibilité */}
+              <Option value="HIIT & Transformation">HIIT & Transformation (ancien)</Option>
+              <Option value="Musculation & Force">Musculation & Force (ancien)</Option>
+              <Option value="Yoga & Bien-être">Yoga & Bien-être (ancien)</Option>
             </Select>
           </Form.Item>
           <Form.Item label="URL YouTube" name="youtubeUrl">
